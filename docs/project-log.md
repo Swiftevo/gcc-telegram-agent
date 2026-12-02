@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-03：問答發送兜底（本地驗收通過，提交 PR）
+
+- Owner 要求按優先級逐項優化，本次只處理 Telegram 發送可靠性。固定答案、AI 回答與付款地址安全回覆共用發送函式；短訊息維持原格式，明確 entity parse rejection 才以純文字重試一次。網路 timeout 等不自動重送，避免重複訊息。
+- 長答案不再截斷，改用每段最多 4,000 UTF-16 units 的純文字依序發送，保留來源與尾句；按鈕只放最後一段，所有段落成功後才保存完整 exchange。分段中途失敗可能已有部分內容送達，不宣稱具備原子發送。
+- 新增格式拒絕、無關錯誤、timeout、emoji 邊界、長答案及完整發送後保存的回歸測試；人工驗收與 rollback 見 operations runbook。本地完整 runner 共 30 個測試檔：29 個直接通過；運維 HTTP 測試初次因 sandbox 禁止本機 bind 而失敗，允許本機監聽後該檔 14 個測試全部通過。新增 7 個發送回歸測試、case/history validation 及 diff whitespace 檢查通過。獨立本地測試 Bot 的真實 Telegram 驗證已完成：私訊及新建私密測試群的 Markdown entity rejection 均實際觸發純文字重發成功；5,096 UTF-16 units 的中文／emoji 測試文字分兩段送達；私訊 whoami 顯示 qa: yes，私訊及群組 explicit mention 的 contact 固定答案均已目視確認。OpenAI Key 尚未配置，未驗證真實 AI 生成。本機啟動須先 load_dotenv 再 import app，避免 persistence 模組過早讀取預設 DB_PATH；測試使用獨立 test_local.db。測試群升級 supergroup 後已更新群 ID。Owner 已確認本地表現可接受並授權提交 PR；尚未部署 production，不將本項記為 production Done。
+
 ## 2026-11-24：PRIV-001F production 啟用與首次清理
 
 - PR #73 已 merge（`3ff6f32`）；Fly release v105 部署完成，Machine started、health check 1/1，`/healthz`、`/readyz`、`/opsz` 均為 200，`recent_incident: false`。

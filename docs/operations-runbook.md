@@ -4,6 +4,23 @@ This runbook covers process, database, Telegram webhook, operations alerts, depl
 and Machine incidents for `gcc-public-goods-bot`. It must not contain secret
 values, user messages, email addresses, application content, or database rows.
 
+## Q&A delivery fallback acceptance
+
+Short Q&A replies keep their existing formatting. If Telegram explicitly rejects
+entities, the Bot retries that reply once as plain text. Long replies use plain
+text chunks of at most 4,000 UTF-16 units, preserving the full answer, source URLs
+and footer; application markup appears only on the last chunk. Timeouts and other
+errors are not retried, because delivery may already have occurred. A partial
+multi-message delivery is possible; the exchange is saved only after all parts
+succeed. No message content is added to fallback logs.
+
+After deployment, test ordinary fixed and AI answers in private chat and with an
+explicit mention in the configured group. Check a long answer arrives in order
+with its sources and footer. Malformed Markdown fallback is tested with mocked
+Telegram errors; model output cannot reliably force this condition in production.
+Rollback: restore the previous verified image using the release procedure below.
+This change has no schema, secret or retention-policy migration.
+
 ## Application retirement release check
 
 After the APP-001 / REVIEW-001 merge, verify in a private chat and in the configured
