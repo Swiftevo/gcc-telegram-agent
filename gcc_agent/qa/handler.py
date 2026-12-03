@@ -69,7 +69,7 @@ async def handle_general(
         # Reviewed programmes use external forms, not the legacy in-Bot draft.
         if (
             link_result.link_type.startswith(("cohort4_", "university2026_"))
-            or link_result.link_type in ("canonical_case", "route_clarification", "reviewed_comparison", "payment_destination")
+            or link_result.link_type in ("canonical_case", "route_clarification", "reviewed_comparison", "payment_destination", "official_donation_stats")
         ):
             reply_markup = None
         # University URLs and canonical case statuses/source labels can contain
@@ -78,7 +78,7 @@ async def handle_general(
         parse_mode = (
             None
             if link_result.link_type.startswith("university2026_")
-            or link_result.link_type in ("canonical_case", "route_clarification", "reviewed_comparison", "payment_destination")
+            or link_result.link_type in ("canonical_case", "route_clarification", "reviewed_comparison", "payment_destination", "official_donation_stats")
             else "Markdown"
         )
         await reply_safely(
