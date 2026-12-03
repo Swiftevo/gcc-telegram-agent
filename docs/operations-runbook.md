@@ -8,8 +8,10 @@ values, user messages, email addresses, application content, or database rows.
 
 Short Q&A replies keep their existing formatting. If Telegram explicitly rejects
 entities, the Bot retries that reply once as plain text. Long replies use plain
-text chunks of at most 4,000 UTF-16 units, preserving the full answer, source URLs
-and footer; application markup appears only on the last chunk. Timeouts and other
+text chunks of at most 4,000 UTF-16 units, preferring line/word boundaries and
+keeping source URLs that fit in one chunk intact. Unbroken tokens longer than
+the limit still require a hard split. The full answer and footer are preserved;
+application markup appears only on the last chunk. Timeouts and other
 errors are not retried, because delivery may already have occurred. A partial
 multi-message delivery is possible; the exchange is saved only after all parts
 succeed. No message content is added to fallback logs.

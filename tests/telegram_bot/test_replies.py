@@ -55,6 +55,33 @@ class ReplyTests(IsolatedAsyncioTestCase):
             self.assertTrue(all(0 < len(p.encode("utf-16-le")) // 2 <= 4000 for p in parts))
         self.assertEqual(split_reply("a" * 4000), ["a" * 4000])
 
+    async def test_source_url_crossing_utf16_boundary_stays_clickable(self):
+        url = "https://example.com/reports/public_goods?year=2026&lang=zh"
+        for prefix in ("a" * 3980 + "\n來源：", "word " * 797,
+                       "😀" * 1990 + "來源：", "a" * 3980 + "\n" + "b" * 25):
+            with self.subTest(prefix=prefix[-30:]):
+                text = prefix + url + "\nsource footer"
+                message = SimpleNamespace(reply_text=AsyncMock())
+                await reply_safely(message, text, parse_mode="Markdown")
+                chunks = [call.args[0] for call in message.reply_text.await_args_list]
+                self.assertGreater(len(chunks), 1)
+                self.assertEqual("".join(chunks), text)
+                self.assertEqual(sum(url in chunk for chunk in chunks), 1)
+                self.assertTrue(all(len(c.encode("utf-16-le")) // 2 <= 4000 for c in chunks))
+                self.assertTrue(all(call.kwargs["parse_mode"] is None
+                                    for call in message.reply_text.await_args_list))
+
+    async def test_line_then_word_boundaries_and_oversized_token(self):
+        first_line = "a" * 3500 + "\n"
+        text = first_line + "short word " * 100
+        self.assertEqual(split_reply(text)[0], first_line)
+        text = "word " * 1000
+        self.assertTrue(all(chunk.endswith(" ") for chunk in split_reply(text)[:-1]))
+        text = "😀" * 4500
+        chunks = split_reply(text)
+        self.assertEqual("".join(chunks), text)
+        self.assertTrue(all(len(c.encode("utf-16-le")) // 2 <= 4000 for c in chunks))
+
     async def test_failed_later_part_does_not_resend_previous_parts(self):
         message = SimpleNamespace(reply_text=AsyncMock(side_effect=[None, TimedOut()]))
         with self.assertRaises(TimedOut):

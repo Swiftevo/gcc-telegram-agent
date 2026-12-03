@@ -1,6 +1,7 @@
 """Bounded Q&A delivery with a plain-text fallback for rejected formatting."""
 
 import logging
+import re
 
 from telegram import Message
 from telegram.error import BadRequest
@@ -10,19 +11,41 @@ TEXT_LIMIT = 4000
 
 
 def split_reply(text: str) -> list[str]:
-    """Preserve all text, budgeting UTF-16 units without splitting emoji."""
+    """Prefer line/word boundaries and keep fitting source URLs in one chunk.
+
+    Budget UTF-16 units without cutting a Unicode code point. An unbroken
+    token longer than TEXT_LIMIT must still be hard-split to fit Telegram.
+    """
     parts = []
+    urls = list(re.finditer(r"https?://[^\s<>]+", text, re.IGNORECASE))
     start = 0
-    units = 0
-    for index, char in enumerate(text):
-        width = 2 if ord(char) > 0xFFFF else 1
-        if units + width > TEXT_LIMIT:
-            parts.append(text[start:index])
-            start = index
-            units = 0
-        units += width
-    parts.append(text[start:])
-    return parts
+    while start < len(text):
+        end = start
+        units = 0
+        while end < len(text):
+            width = 2 if ord(text[end]) > 0xFFFF else 1
+            if units + width > TEXT_LIMIT:
+                break
+            units += width
+            end += 1
+        if end < len(text):
+            # Also protect URLs adjacent to Chinese prose without whitespace.
+            for url in urls:
+                if start < url.start() < end < url.end():
+                    end = url.start()
+                    break
+            line_end = text.rfind("\n", start, end) + 1
+            if line_end > start and text[start:line_end].strip():
+                end = line_end
+            else:
+                breaks = list(re.finditer(r"\s+", text[start:end]))
+                if breaks:
+                    word_end = start + breaks[-1].end()
+                    if text[start:word_end].strip():
+                        end = word_end
+        parts.append(text[start:end])
+        start = end
+    return parts or [text]
 
 
 async def reply_safely(
