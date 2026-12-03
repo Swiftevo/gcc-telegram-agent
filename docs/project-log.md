@@ -3,6 +3,13 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-03：QA-COUNT-001 production 私訊與群組驗收完成
+
+- PR #77 已 merge（`d834a41`）；main [Actions run 47121989670](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/47121989670) 的完整測試及 Fly deploy 均成功。部署 log 顯示 Machine `7813de2bdd3638` 進入 started／good state，smoke 與 health checks 通過，DNS 核對成功。
+- 合併後公開 `/healthz`、`/readyz`、`/opsz` 均回 200；application、webhook、database、Telegram 初始化及 backlog checks 正常，`recent_incident: false`。
+- GCC owner 提供真實私訊及指定群組明確 mention 的同題測試截圖。兩者均引用《2023–2025 公共物品之路》報告期「支持項目 45+」，說明不是已實際撥款項目數或現時累計總數，並附報告來源；沒有再回答「63 個」。只記錄驗收結果，不上傳截圖或用戶對話內容。
+- `QA-COUNT-001` 移入 Done。現時累計及實際撥款項目數仍未核實；本次修正沒有建立新的現行總數。
+
 ## 2026-11-28：群組資助項目總數回答待修正
 
 - GCC owner 的真實群組 mention 測試確認新 Telegram 邀請尾句及公開群組預覽正常，亦發現 Bot 回答「已資助 63 個項目」。這個數字來自 `projects.yaml` 的 63 筆舊清冊；其中 55 筆仍為 `legacy_only`，清冊筆數不是已核實的資助或付款項目數。
