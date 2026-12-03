@@ -1,0 +1,55 @@
+# Owner-authorized projection of the public homepage, checked 2026-12-04.
+# The 2026 site update does not state a statistics cutoff or accounting scope.
+schema_version: "1.0"
+source:
+  url: https://www.gccofficial.org/
+  section: 捐赠数据
+  checked_at: "2026-12-04"
+  language: zh-CN
+  site_update_year: 2026
+  stated_period: null
+review:
+  status: approved
+  reviewed_by_role: GCC content owner
+  reviewed_at: "2026-12-04"
+  allowed_uses: [bot_qa]
+headline:
+  donation_amount_usd: "$1.15M+"
+  project_count: "45+"
+  direct_donation_and_matching: "100+"
+  donation_person_times: "100+"
+  operating_cost_ratio_percent: 26
+categories:
+  - id: privacy_security
+    label: 隐私与安全
+    amount_usd_k: 292
+    milestone_completion_percent: 89.6
+  - id: developers_hackathons
+    label: 开发者与黑客松
+    amount_usd_k: 236.3
+    milestone_completion_percent: 92.9
+  - id: social_research
+    label: 社科人文研究
+    amount_usd_k: 252.4
+    milestone_completion_percent: 100
+  - id: decentralized_governance
+    label: 去中心化治理
+    amount_usd_k: 193.2
+    milestone_completion_percent: 82.7
+  - id: media_open_information
+    label: 媒体与开放信息
+    amount_usd_k: 20
+    milestone_completion_percent: 25
+  - id: gitcoin_matching
+    label: GITCOIN 配捐
+    amount_usd_k: 160
+    milestone_completion_percent: null
+    milestone_note: 项目过多未统计
+regions:
+  - {id: north_america, label: 北美, amount_usd_k: 26}
+  - {id: latin_america, label: 拉美, amount_usd_k: 10}
+  - {id: europe, label: 欧洲, amount_usd_k: 209}
+  - {id: other_asia, label: 其他亚洲地区, amount_usd_k: 269}
+  - {id: china, label: 中国, amount_usd_k: 525}
+notes:
+  regional_scope: 地圖金額是官網分區展示，不應自行加總並稱為捐贈總額；與 2023–2025 報告按年份分開引用。
