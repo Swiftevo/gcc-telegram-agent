@@ -246,7 +246,9 @@ async def send_limited_welcome(update: Update, user, lang: str) -> None:
     await update.message.reply_text(
         welcome_text(lang),
         parse_mode="Markdown",
-        reply_markup=make_welcome_markup(lang),
+        reply_markup=make_welcome_markup(
+            lang, user_id=getattr(getattr(update, "effective_user", None), "id", None)
+        ),
     )
 
 

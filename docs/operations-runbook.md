@@ -4,6 +4,22 @@ This runbook covers process, database, Telegram webhook, operations alerts, depl
 and Machine incidents for `gcc-public-goods-bot`. It must not contain secret
 values, user messages, email addresses, application content, or database rows.
 
+
+## Staff workspace shortcuts
+
+The application URL button is public. The three GCC workspace shortcuts appear
+only when the Telegram sender ID is in `GCC_STAFF_USER_IDS`, a comma-separated
+list of positive numeric IDs. Empty means no staff shortcuts; malformed values
+stop startup. Usernames, group membership, `gcc_member`, and `ADMIN_USER_ID` do
+not confer staff status. Configure the list in the environment and restart after
+adding or removing staff. Never commit actual staff IDs to this runbook.
+
+Test `/start` and the nonmember welcome using a listed and an unlisted account.
+Only the listed account should see all four buttons. Staff visibility does not
+grant Q&A or management privileges, nor access inside the linked services.
+Already-sent messages keep their old buttons; this is navigation visibility,
+not a replacement for the services' own login and authorization.
+
 ## Q&A delivery fallback acceptance
 
 Short Q&A replies keep their existing formatting. If Telegram explicitly rejects

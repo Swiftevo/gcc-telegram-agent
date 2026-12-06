@@ -10,12 +10,12 @@ from gcc_agent.telegram.app import handle_start
 
 
 class ApplicationEntryTests(IsolatedAsyncioTestCase):
-    def assert_entry(self, message, lang):
+    def assert_entry(self, message, lang, staff=False):
         message.reply_text.assert_awaited_once()
         call = message.reply_text.await_args
         self.assertEqual(call.args[0], welcome_text(lang))
         keyboard = call.kwargs["reply_markup"].inline_keyboard
-        self.assertEqual(len(keyboard), 4)
+        self.assertEqual(len(keyboard), 4 if staff else 1)
         self.assertTrue(all(len(row) == 1 for row in keyboard))
         self.assertEqual(len(keyboard[0]), 1)
         button = keyboard[0][0]
@@ -26,7 +26,7 @@ class ApplicationEntryTests(IsolatedAsyncioTestCase):
             ("填写贡献用trace", "https://trace.gccofficial.org/login"),
             ("GCC内部协作门户", "https://portal.gccofficial.org/"),
         )
-        self.assertEqual(tuple((row[0].text, row[0].url) for row in keyboard[1:]), expected_links)
+        self.assertEqual(tuple((row[0].text, row[0].url) for row in keyboard[1:]), expected_links if staff else ())
         self.assertTrue(all(row[0].callback_data is None for row in keyboard))
 
         self.assertEqual(button.text, {
@@ -57,3 +57,34 @@ class ApplicationEntryTests(IsolatedAsyncioTestCase):
     async def test_missing_message_is_ignored(self):
         await handle_start(SimpleNamespace(message=None), SimpleNamespace())
         await send_limited_welcome(SimpleNamespace(message=None), None, "en")
+
+
+class StaffNavigationTests(IsolatedAsyncioTestCase):
+    assert_entry = ApplicationEntryTests.assert_entry
+    async def test_both_welcome_paths_use_verified_telegram_id_only(self):
+        for staff_ids in (frozenset(), frozenset({42})):
+            for user_id in (42, 99, None):
+                for lang in ("zh-CN", "zh-TW", "en"):
+                    for entry in ("start", "limited"):
+                        with self.subTest(staff_ids=staff_ids, user_id=user_id, lang=lang, entry=entry):
+                            message = SimpleNamespace(reply_text=AsyncMock())
+                            update = SimpleNamespace(message=message, effective_user=SimpleNamespace(
+                                id=user_id, language_code="en", username="staff"))
+                            with (patch("gcc_agent.telegram.navigation.settings",
+                                        SimpleNamespace(staff_user_ids=staff_ids, admin_user_id=99)),
+                                  patch("gcc_agent.telegram.app.stored_language", new=AsyncMock(return_value=lang))):
+                                if entry == "start":
+                                    await handle_start(update, None)
+                                else:
+                                    # Stored role and ID must not override the sender's real ID.
+                                    await send_limited_welcome(update, SimpleNamespace(
+                                        user_id=42, access_level="gcc_member", is_group_member=True), lang)
+                            self.assert_entry(message, lang, staff=user_id in staff_ids)
+
+    def test_staff_list_requires_explicit_positive_numeric_ids(self):
+        from gcc_agent.config import _parse_staff_ids
+        self.assertEqual(_parse_staff_ids(""), frozenset())
+        self.assertEqual(_parse_staff_ids("42, 99,42"), frozenset({42, 99}))
+        for value in ("@staff", "42,", "42,invalid", "-42", "0", "42;99", "４２"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                _parse_staff_ids(value)
