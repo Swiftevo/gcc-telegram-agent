@@ -88,3 +88,54 @@ class StaffNavigationTests(IsolatedAsyncioTestCase):
         for value in ("@staff", "42,", "42,invalid", "-42", "0", "42;99", "４２"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 _parse_staff_ids(value)
+
+
+class StaffGroupNavigationTests(IsolatedAsyncioTestCase):
+    async def test_current_membership_is_checked_for_each_welcome_path(self):
+        for entry in ("start", "limited"):
+            for status, is_member, expected in (
+                ("member", True, 4), ("administrator", True, 4), ("creator", True, 4),
+                ("restricted", True, 4), ("restricted", False, 1), ("left", False, 1),
+                ("kicked", False, 1), ("unknown", True, 1),
+            ):
+                with self.subTest(entry=entry, status=status, is_member=is_member):
+                    bot = SimpleNamespace(get_chat_member=AsyncMock(return_value=SimpleNamespace(
+                        status=status, is_member=is_member)))
+                    message = SimpleNamespace(reply_text=AsyncMock())
+                    update = SimpleNamespace(message=message, effective_user=SimpleNamespace(id=42, language_code="en"))
+                    with (patch("gcc_agent.telegram.navigation.settings", SimpleNamespace(
+                        staff_group_id=-123, staff_user_ids=frozenset(), gcc_group_id=-999)),
+                          patch("gcc_agent.telegram.app.stored_language", new=AsyncMock(return_value="en"))):
+                        if entry == "start":
+                            await handle_start(update, SimpleNamespace(bot=bot))
+                        else:
+                            await send_limited_welcome(update, None, "en", SimpleNamespace(bot=bot))
+                    bot.get_chat_member.assert_awaited_once_with(-123, 42)
+                    self.assertEqual(len(message.reply_text.await_args.kwargs["reply_markup"].inline_keyboard), expected)
+
+    async def test_departure_and_failure_do_not_reuse_old_membership(self):
+        from gcc_agent.telegram.navigation import make_verified_welcome_markup
+        bot = SimpleNamespace(get_chat_member=AsyncMock(side_effect=[
+            SimpleNamespace(status="member"), SimpleNamespace(status="left"),
+            RuntimeError("unavailable"), TimeoutError(),
+        ]))
+        with patch("gcc_agent.telegram.navigation.settings", SimpleNamespace(
+            staff_group_id=-123, staff_user_ids=frozenset())):
+            for expected in (4, 1, 1, 1):
+                markup = await make_verified_welcome_markup("en", user_id=42, bot=bot)
+                self.assertEqual(len(markup.inline_keyboard), expected)
+
+    async def test_default_public_missing_identity_and_backup_list(self):
+        from gcc_agent.telegram.navigation import make_verified_welcome_markup
+        for group, ids, uid, expected in (
+            (0, frozenset(), 42, 1), (123, frozenset(), 42, 1),
+            (-123, frozenset(), None, 1), (-123, frozenset(), "42", 1),
+            (-123, frozenset({42}), 42, 4),
+        ):
+            with self.subTest(group=group, ids=ids, uid=uid):
+                bot = SimpleNamespace(get_chat_member=AsyncMock())
+                with patch("gcc_agent.telegram.navigation.settings", SimpleNamespace(
+                    staff_group_id=group, staff_user_ids=ids)):
+                    markup = await make_verified_welcome_markup("en", user_id=uid, bot=bot)
+                self.assertEqual(len(markup.inline_keyboard), expected)
+                bot.get_chat_member.assert_not_awaited()

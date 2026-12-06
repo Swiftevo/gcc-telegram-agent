@@ -7,18 +7,29 @@ values, user messages, email addresses, application content, or database rows.
 
 ## Staff workspace shortcuts
 
-The application URL button is public. The three GCC workspace shortcuts appear
-only when the Telegram sender ID is in `GCC_STAFF_USER_IDS`, a comma-separated
-list of positive numeric IDs. Empty means no staff shortcuts; malformed values
-stop startup. Usernames, group membership, `gcc_member`, and `ADMIN_USER_ID` do
-not confer staff status. Configure the list in the environment and restart after
-adding or removing staff. Never commit actual staff IDs to this runbook.
+The application button is public. Configure `GCC_STAFF_GROUP_ID` with the negative
+chat ID of a dedicated internal staff group, separate from the public community
+`GCC_GROUP_ID`. Telegram only guarantees other-user membership queries when the
+Bot is a group administrator. An ordinary group Bot may attempt the same query;
+if Telegram rejects it, only public navigation is shown. Do not promote a test
+Bot in the real staff group merely to run automated tests. On every private
+`/start` and welcome-only response,
+the Bot checks the actual sender's current group membership (5-second deadline).
+Members, administrators, creators and restricted users still marked as members
+see the three workspace buttons. Left/kicked users, unknown statuses, missing
+configuration and API failures see only the application button. No membership
+cache or history is stored, and no group messages are read for this check.
 
-Test `/start` and the nonmember welcome using a listed and an unlisted account.
-Only the listed account should see all four buttons. Staff visibility does not
-grant Q&A or management privileges, nor access inside the linked services.
-Already-sent messages keep their old buttons; this is navigation visibility,
-not a replacement for the services' own login and authorization.
+`GCC_STAFF_USER_IDS` remains an optional explicit backup allowlist. Leave it empty
+if staff access should follow group membership exclusively; listed users retain
+shortcuts even after leaving the group. No username, community membership, stored
+role or operator status implicitly grants staff navigation. Configuration changes
+require restart; changes in group membership apply at the next welcome without
+restart. This does not expand Q&A or management permissions.
+
+Verify a current member and nonmember, then a departure and a Telegram failure.
+Old messages keep old buttons; the linked services must still enforce their own
+login and authorization. Do not commit real staff IDs or internal group IDs.
 
 ## Q&A delivery fallback acceptance
 

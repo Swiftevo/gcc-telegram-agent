@@ -39,6 +39,7 @@ class Settings:
     db_path: str = os.getenv("DB_PATH", "gcc_agent.db")
     admin_user_id: int = _int("ADMIN_USER_ID")
     gcc_group_id: int = _int("GCC_GROUP_ID")
+    staff_group_id: int = _int("GCC_STAFF_GROUP_ID")
     staff_user_ids: frozenset[int] = _parse_staff_ids(os.getenv("GCC_STAFF_USER_IDS", ""))
     group_qa_enabled: bool = _bool("GROUP_QA_ENABLED")
     gcc_group_invite: str = os.getenv("GCC_GROUP_INVITE", "")

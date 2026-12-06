@@ -4,6 +4,11 @@
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
 
+## 2026-12-06：PR #82 改以內部工作群核驗工作人員
+
+- Owner 確認已有內部工作群，改用獨立 `GCC_STAFF_GROUP_ID` 即時核驗；每次私訊 start／welcome-only 查詢，不讀取群組對話、不保存或快取成員資格。退出群組者下次取得新歡迎消息即只見公開入口；查詢錯誤或超過五秒時亦只顯示公開入口。
+- `GCC_STAFF_USER_IDS` 保留作明確備用例外；若需要純群組管理，該名單須留空。舊消息按鈕及各服務自身授權維持原有邊界。Owner 已指定內部群；群 ID 已由 owner 提供並僅寫入忽略的本地配置；測試 Bot 查詢返回 Chat not found，實際 welcome helper 正確只產生一個公開按鈕。依要求未將測試 Bot 加入內部群或提升權限，未更動 production 配置。完整本地 release 檢查通過：compile、兩項資料 validator 及全部 32 個測試檔；真實內部群核驗尚未驗收。
+
 ## 2026-12-06：PR #82 區分公開申請入口與工作人員導航
 
 - Owner 確認以 Telegram user ID 名單辨認工作人員。新增 `GCC_STAFF_USER_IDS`；預設空名單只顯示申請入口，格式錯誤拒絕啟動。私訊 start／welcome-only 只以 Telegram sender ID 判斷，群成員、既有 gcc_member、管理員或自選身份均不自動取得工作人員導航。

@@ -45,7 +45,7 @@ from gcc_agent.access.guard import (
     run_guard,
 )
 from gcc_agent.telegram.router import route
-from gcc_agent.telegram.navigation import make_welcome_markup
+from gcc_agent.telegram.navigation import make_verified_welcome_markup
 from gcc_agent.telegram.language import (
     LANGUAGE_PROMPTS,
     LANGUAGE_SAVED,
@@ -238,8 +238,9 @@ async def handle_start(update: Update, context) -> None:
         await update.message.reply_text(
             welcome_text(lang),
             parse_mode="Markdown",
-            reply_markup=make_welcome_markup(
-                lang, user_id=getattr(getattr(update, "effective_user", None), "id", None)
+            reply_markup=await make_verified_welcome_markup(
+                lang, user_id=getattr(getattr(update, "effective_user", None), "id", None),
+                bot=getattr(context, "bot", None)
             ),
         )
 
