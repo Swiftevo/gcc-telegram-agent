@@ -41,8 +41,8 @@
 使用私人一般問答並完成 production 驗收。G–H 的表內次序仍只是方便檢視的暫定排列，
 不會自動開始。
 
-2026-12-07 流程圖盤點的三個問答斷點分別由 `ADMIN-CMD-001`、`QA-LIMIT-001`、
-`QA-CLARIFY-001` 承接；`projects.yaml` 的 runtime 文件矛盾由 `DOC-RUNTIME-001`
+2026-12-07 流程圖盤點的管理員命令斷點 `ADMIN-CMD-001` 已完成；其餘問答斷點由
+`QA-LIMIT-001`、`QA-CLARIFY-001` 承接；`projects.yaml` 的 runtime 文件矛盾由 `DOC-RUNTIME-001`
 承接。已核准 onboarding 尚未接線、其餘五筆案例尚未審核，分別沿用
 `ONBOARDING-RUNTIME-001`、`PGDATA-001`，不另開重複待辦。外部表格沒有結果回寫
 Bot、email verification 暫停是現行產品界線，不列為故障。
@@ -54,7 +54,6 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 | 7 | ACCESS-002 | P1 | **補完現有管理命令與身份生命週期** | `/block`、`/unblock`、operator 最小 audit 與即時撤銷測試納入 `ACCESS-PAY-001`；剩餘：group membership 退出後的完整身份生命週期、保存及撤銷政策；不在本項重啟 email verification | TEST-001；ACCESS-001；PRIV-001D；ACCESS-PAY-001 |
 | 8 | RELEASE-001 | P1 | **鎖定 release workflow 與部署工具供應鏈** | 所有 GitHub Actions 固定到已核實的完整 commit SHA；移除 `setup-flyctl@master` 並固定 Fly deployment tooling；建立由 PR／完整 gate 審核的定期更新政策；main test／deploy 可追溯至同一 commit，production image SHA 相符 | TEST-001、OPS-001 |
 | 8a | COHORT4-FACT-001 | P1 | **修正已核准 Cohort 4 公告與 Bot 舊四類的衝突** | round-scoped OPS／申請截止／五項選拔因素／計劃時間表／推薦條件有直接來源及日期防線；舊網站類別不再冒充本輪方向；merge 後 private／group E2E；未核對的歷史總額及實際撥款不入回答 | content owner 2026-10-22 決定；QA-FACT-001；I18N 後續獨立處理 |
-| 8b | ADMIN-CMD-001 | P1 | **讓管理員命令獨立通過管理權限檢查** | 私訊 `/status`、`/update_values` 在一般群組成員資格與每日問答配額之前辨識，仍只准明確指定的管理員使用並保留封鎖規則；管理員不在指定群組或配額已滿時仍可執行，命令不消耗問答配額。預留由設定維護多個管理員 ID 的能力，預設沿用現有單一 `ADMIN_USER_ID`，日後增刪名單毋須改程式；新增的管理員權限僅涵蓋這兩個命令，不自動取得 `/grant`、`/block`、`/unblock` 權限。測試現有、增列、移除及非管理員的權限結果，並完成 production 私訊驗收；目前不新增管理員 | `gcc_agent/telegram/app.py` 入口、`gcc_agent/access/guard.py`；ACCESS-PAY-001 的指定 operator 權限界線 |
 | 8c | QA-LIMIT-001 | P1 | **避免被忽略的群組訊息扣除問答配額** | 指定群組內只有 `@Bot` 而無問題時可提示補問題；被忽略的群組 `/command` 不回覆問答，兩者均不扣每日 20 條配額；真正問答仍先檢查封鎖及配額，私訊與群組共用限額不變；以計數斷言及真實群組驗收 | `gcc_agent/telegram/app.py` 群組處理次序；現有 group QA guard |
 | 10 | REPO-HISTORY-001 | P1 | **處理公開 Git history 可能仍保留的已移除存取資料** | 在不重新輸出 credential 原值的前提下，核實相關歷史 commit／path 及來源存取是否仍有效；如仍有效，先由來源 owner 撤銷或輪替；盤點 forks、clones、GitHub cache 及 collaborator 影響，記錄殘餘風險；另行治理決定是否需要 history rewrite，只有取得明確批准、備份及協作重置方案後才可 force-push／要求重新 clone | PGDATA-002；PRIV-001H；REPO-GOV-001；來源 owner |
 | 11 | REPO-GOV-001 | P2 | **確立多人 contributor／AI Agent 的 repository 與 release 治理** | Trunk-based model、main-only 文件／workflow 及移除無獨有 commit 的 `dev` 已完成；剩餘：盤點三位 collaborators 並採最小權限；以 CODEOWNERS 只為敏感路徑要求非作者 approval，定義 owner、emergency hotfix 及 backup operator 訓練；建立單一 `docs/ai-agent-guide.md`，規定開工必讀、TODO／scope、架構、敏感資料、production 授權、事實來源、測試與完成記錄；按實際工具加入薄入口檔並建立 PR template | 敏感 owner／backup operator 最終確認；TEST-001；PRIV-001H 共享 access register |
@@ -81,6 +80,7 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 
 | 日期 | ID | 原優先級 | 完成內容 | 證據 |
 |---|---|---|---|---|
+| 2026-12-07 | ADMIN-CMD-001 | P1 | `/status`、`/update_values` 改由獨立私訊管理權限檢查處理，不再查群組資格或消耗每日問答配額；封鎖帳號仍拒絕。新增可選的 `ADMIN_COMMAND_USER_IDS` 設定，額外管理員只獲這兩個命令，不取得身份／封鎖操作權；正式環境沒有新增管理員 ID | PR #85／merge `fbcb62f`；本地及 main 完整 32 個測試檔、Actions `47717999272` Verify release／Fly Deploy 成功；GCC owner 真實私訊確認原管理員 `/status`、`/update_values` 正常，普通測試帳號 `/status` 被拒；驗收後 `/healthz`、`/readyz`、`/opsz` 均 200。新增／移除管理員與配額已滿由自動測試覆蓋，沒有在正式環境增列管理員或耗盡配額 |
 | 2026-12-04 | DONATION-DATA-001 | P1 | 接入 2026 官網捐贈展示數據，與 2023–2025 報告分開引用；總額、分類、地區及付款證據界線由固定答案控制。分類及群組當前資料路由有自動測試；真實私訊總額／地區／歷史與群組歷史 mention 均通過 | PR #80／merge `28a41db`；main Actions `47163084306` 測試及 Fly deploy 成功；三個健康端點 200；owner 真實 Telegram 文字驗收見 project log，未上傳截圖 |
 | 2026-12-03 | QA-COUNT-001 | P1 | 移除舊清冊 63 筆對 AI 的已資助總數暗示；通用總數問題只引用已審核歷史報告的報告期「支持項目 45+」，明言現時累計與實際撥款項目數未核實 | PR #77／merge `d834a41`；main Actions `47121989670` 完整測試及 Fly deploy 成功，三個公開健康端點 200；owner 真實私訊與指定群組 mention 同題均回覆歷史 45+、附來源及未知界線，沒有「63 個」；文字記錄見 project log，不上傳截圖 |
 | 2026-11-24 | PRIV-001F | P1 | 啟用 30 日一般問答及 90 日合資格閒置身份的 live SQLite 定期清理；停用 email、已撤銷 credential 和例外跳過沿用安全規則；不處理備份／Telegram 等外部副本 | PR #73／merge `3ff6f32`；Fly v105、啟用前唯讀預覽、14 日 on-demand snapshot、`apply` 首次清理 33 session／108 message；清理後候選 0、`quick_check=ok`、外鍵問題 0、健康端點正常；owner 2026-11-24 真實私訊與指定群組明確 mention 問答均有正常回覆；文字驗收紀錄見 PR #74，不上傳截圖或對話內容 |

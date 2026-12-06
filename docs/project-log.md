@@ -3,6 +3,13 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-07：ADMIN-CMD-001 管理員命令獨立權限與 production 驗收
+
+- PR #85 已 merge（`fbcb62f`）；main [Actions run 47717999272](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/47717999272) 的 Verify release、完整 32 個測試檔與 Fly deploy 均成功。本地同一完整測試入口亦通過。
+- 私訊 `/status`、`/update_values` 現在先走獨立管理權限檢查，不依賴指定群組成員資格，亦不消耗每日 20 條問答配額；封鎖仍拒絕。`ADMIN_USER_ID` 保留兩個命令及唯一身份操作員權限；可選 `ADMIN_COMMAND_USER_IDS` 只增列這兩個命令的管理員，不授予 `/grant`、`/block`、`/unblock`。正式環境未配置額外管理員。
+- GCC owner 真實 Telegram 私訊驗收：原管理員的 `/status`、`/update_values` 均正常；普通測試帳號的 `/status` 顯示只供指定管理員使用。只記錄結果，不上傳截圖、帳號 ID 或對話原文。新增／移除管理員、封鎖及已用完問答配額的情況由自動測試覆蓋，未為驗收在 production 增列帳號或耗盡配額。
+- 驗收後公開 `/healthz`、`/readyz`、`/opsz` 均回 200。`ADMIN-CMD-001` 移入 Done；日後增加管理員須另行核准其 Telegram ID，更新設定並按 runbook 驗證及撤銷。若權限設定出錯，移除 `ADMIN_COMMAND_USER_IDS` 並重新部署；若命令路由出錯，按 runbook 回退程式版本。
+
 ## 2026-12-04：2026 官網捐贈數據接入及 production 驗收
 
 - GCC content owner 指定官網首頁「捐贈數據」為 Bot 可用來源，確認它是 2026 年更新，與《2023–2025 公共物品之路》歷史報告分開；官網未列統計截止日，答案只說官網目前顯示。2026-12-04 核對首頁及 owner 截圖：`$1.15M+`、項目 `45+`、直接捐贈與配捐 `100+`、捐贈人次 `100+`、營運成本 `26%`，以及六分類和五地區展示值。
