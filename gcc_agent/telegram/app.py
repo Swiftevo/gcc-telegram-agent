@@ -45,6 +45,7 @@ from gcc_agent.access.guard import (
     run_guard,
 )
 from gcc_agent.telegram.router import route
+from gcc_agent.telegram.navigation import make_welcome_markup
 from gcc_agent.telegram.language import (
     LANGUAGE_PROMPTS,
     LANGUAGE_SAVED,
@@ -234,7 +235,11 @@ async def handle_callback(update: Update, context) -> None:
 async def handle_start(update: Update, context) -> None:
     if update.message:
         lang = await stored_language(update, detect_language(update))
-        await update.message.reply_text(welcome_text(lang), parse_mode="Markdown")
+        await update.message.reply_text(
+            welcome_text(lang),
+            parse_mode="Markdown",
+            reply_markup=make_welcome_markup(lang),
+        )
 
 
 async def handle_language(update: Update, context) -> None:

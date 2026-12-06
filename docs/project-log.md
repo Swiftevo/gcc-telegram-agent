@@ -3,6 +3,18 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+
+## 2026-12-06：歡迎入口加入 GCC 文件、貢獻與協作連結（本地測試通過，提交 PR）
+
+- Owner 提供三個指定 URL 及按鈕文字：GCC文件系统、填写贡献用trace、GCC内部协作门户。私訊 `/start` 及 welcome-only 歡迎訊息在原有申請按鈕後，各以獨立一行 URL button 顯示，文字原樣保留。
+- 點擊由 Telegram 開啟原服務，不經 callback、不代填或提交資料；原服務的登入及存取控制沿用原狀。申請問答及舊申請交接按鈕不加入工作系統入口。相關 30 項測試通過；獨立測試 Bot 已實際送出並由 Telegram API 回傳確認四個 URL 按鈕與目標一致，本地 polling 已更新。Owner 已授權提交 PR；尚未部署 production。
+
+## 2026-12-03：公開歡迎訊息加入官方申請入口（本地測試通過，待用戶驗收）
+
+- Owner 要求方便 Cohort 5 申請者直達指定的官方專項基金頁。私訊 `/start` 及非群成員的 welcome-only 訊息共用既有繁／簡／英 URL button，直接開啟 `https://www.gccofficial.org/application/special`，不要求先取得一般問答資格。
+- 指定頁面目前顯示專項基金入口，未明列 Cohort 5；按鈕沿用「查看官方申請表」等文案，不加入未核實的輪次、截止時間或開放狀態。沒有改動問答資格、公共基金路由或重啟 Bot 內申請流程。
+- 本地相關 30 個測試全部通過，涵蓋三語歡迎入口、非群成員入口、缺少 message 的更新及既有申請／私隱／存取流程。獨立測試 Bot 私訊 `/start` 已顯示 URL 按鈕，實際點擊後 Chrome 開啟指定 special 頁；尚未推送或部署 production。
+
 ## 2026-11-24：PRIV-001F production 啟用與首次清理
 
 - PR #73 已 merge（`3ff6f32`）；Fly release v105 部署完成，Machine started、health check 1/1，`/healthz`、`/readyz`、`/opsz` 均為 200，`recent_incident: false`。

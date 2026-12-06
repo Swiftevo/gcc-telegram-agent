@@ -5,6 +5,7 @@ import logging
 from telegram import Update
 from telegram.ext import ContextTypes
 
+from gcc_agent.telegram.navigation import make_welcome_markup
 from gcc_agent.access.email_sender import SMTPEmailSender
 from gcc_agent.access.messages import EMAIL_VERIFICATION_SHELVED, translated, welcome_text
 from gcc_agent.access.models import (
@@ -242,7 +243,11 @@ async def _resolve_target_id(token: str) -> int | None:
 async def send_limited_welcome(update: Update, user, lang: str) -> None:
     if update.message is None:
         return
-    await update.message.reply_text(welcome_text(lang), parse_mode="Markdown")
+    await update.message.reply_text(
+        welcome_text(lang),
+        parse_mode="Markdown",
+        reply_markup=make_welcome_markup(lang),
+    )
 
 
 async def maybe_promote_group_member_after_email(user_id, context):
