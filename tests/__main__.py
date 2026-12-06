@@ -19,6 +19,7 @@ REQUIRED_TEST_SUITES = LEGACY_EXECUTABLE_SUITES | {
     Path("tests/access/test_email_shelved.py"),
     Path("tests/access/test_private_group_member.py"),
     Path("tests/access/test_operator_management.py"),
+    Path("tests/access/test_admin_commands.py"),
     Path("tests/knowledge/test_cases.py"),
     Path("tests/knowledge/test_case_validation.py"),
     Path("tests/knowledge/test_case_runtime.py"),

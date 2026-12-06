@@ -257,18 +257,9 @@ async def test_router():
     result2 = await route(update2, context, guard)
     check("申請關鍵詞仍走 general（由按鈕進入申請）", result2.mode == "general")
 
-    from gcc_agent.config import settings
-    original_admin = settings.admin_user_id
-    object.__setattr__(settings, "admin_user_id", user_id)
-
     update5 = make_update(user_id=user_id, text="/status")
-    guard5 = GuardResult(passed=True, lang="zh-TW")
-    guard5.user = user
-    result5 = await route(update5, context, guard5)
-    check("管理員 /status → admin mode", result5.mode == "admin")
-    check("admin mode 帶有 command", result5.command == "/status")
-
-    object.__setattr__(settings, "admin_user_id", original_admin)
+    result5 = await route(update5, context, guard)
+    check("管理命令不由一般問答 router 分派", result5.mode == "general")
 
 
 def cleanup():

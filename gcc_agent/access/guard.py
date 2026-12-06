@@ -7,6 +7,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from gcc_agent.access.handler import send_limited_welcome
+from gcc_agent.admin.permissions import may_use_admin_commands
 from gcc_agent.access.models import ACTOR_HUMAN
 from gcc_agent.access.rules import qa_decision
 from gcc_agent.common.persistence import users
@@ -47,6 +48,11 @@ def message(lang: str, key: str) -> str:
             "zh-TW": "👋 你好！\n\n你目前沒有 GCC 成員權限。\n\n🌐 https://www.gccofficial.org",
             "zh-CN": "👋 你好！\n\n你目前没有 GCC 成员权限。\n\n🌐 https://www.gccofficial.org",
             "en": "👋 Hello!\n\nYou do not currently have GCC member access.\n\n🌐 https://www.gccofficial.org",
+        },
+        "admin_denied": {
+            "zh-TW": "此指令只供指定管理員使用。",
+            "zh-CN": "此指令仅供指定管理员使用。",
+            "en": "Only a designated GCC administrator may use this command.",
         },
     }
     values = messages.get(key, messages["not_member"])
@@ -97,6 +103,29 @@ async def _load_user(update: Update):
         await users.update_user_lang(user.user_id, lang)
         user.detected_lang = lang
     return user, getattr(user, "preferred_lang", "") or lang
+
+
+async def run_admin_guard(update: Update) -> GuardResult:
+    """Authorize private admin commands without membership or Q&A quota."""
+    tg_user = update.effective_user
+    if (update.message is None or tg_user is None
+            or getattr(tg_user, "is_bot", False)
+            or update.effective_chat is None
+            or update.effective_chat.type != "private"):
+        return GuardResult(False, reason="no_private_user")
+
+    if not may_use_admin_commands(tg_user.id):
+        logger.info("admin command denied user_id=%s", tg_user.id)
+        await update.message.reply_text(message(detect_language(update), "admin_denied"))
+        return GuardResult(False, reason="admin_denied")
+
+    user, lang = await _load_user(update)
+    if user is None:
+        return GuardResult(False, reason="no_user")
+    if user.is_blocked:
+        await update.message.reply_text(message(lang, "blocked"))
+        return GuardResult(False, user, lang, "blocked")
+    return GuardResult(True, user, lang, "admin")
 
 
 async def run_guard(

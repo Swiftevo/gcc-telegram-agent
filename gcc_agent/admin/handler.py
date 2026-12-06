@@ -6,7 +6,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 
 from gcc_agent.common.persistence.stats import get_stats
-from gcc_agent.config import settings
+from gcc_agent.admin.permissions import may_use_admin_commands
 from gcc_agent.knowledge.loaders import load_values, reload_values
 
 logger = logging.getLogger(__name__)
@@ -18,9 +18,12 @@ async def handle_admin(
     guard,
     command: str,
 ) -> None:
-    del context, guard
+    del context
     actual_user_id = update.effective_user.id if update.effective_user else 0
-    if not settings.admin_user_id or actual_user_id != settings.admin_user_id:
+    if (not guard.passed or guard.user is None
+            or guard.user.user_id != actual_user_id
+            or guard.user.is_blocked
+            or not may_use_admin_commands(actual_user_id)):
         logger.warning(
             "admin access denied user_id=%s command=%s",
             actual_user_id,
