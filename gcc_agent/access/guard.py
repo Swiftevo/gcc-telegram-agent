@@ -119,7 +119,7 @@ async def run_guard(
         allowed = access.allowed
 
     if not allowed:
-        await send_limited_welcome(update, user, lang)
+        await send_limited_welcome(update, user, lang, context)
         logger.info(
             "welcome-only user_id=%s actor_type=%s access_level=%s",
             user.user_id,

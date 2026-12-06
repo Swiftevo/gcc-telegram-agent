@@ -4,6 +4,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 
 
 APPLICATION_URL = "https://www.gccofficial.org/application"
+SPECIAL_APPLICATION_URL = APPLICATION_URL + "/special"
 
 _LABELS = {
     "zh-TW": "📋 查看官方申請表",
@@ -46,7 +47,7 @@ def make_apply_markup(lang: str, *, url: str = APPLICATION_URL) -> InlineKeyboar
     if url not in (
         APPLICATION_URL,
         "https://www.gccofficial.org/application/public",
-        "https://www.gccofficial.org/application/special",
+        SPECIAL_APPLICATION_URL,
     ):
         raise ValueError("application URL must be an approved official landing page")
     return InlineKeyboardMarkup([[

@@ -4,6 +4,33 @@ This runbook covers process, database, Telegram webhook, operations alerts, depl
 and Machine incidents for `gcc-public-goods-bot`. It must not contain secret
 values, user messages, email addresses, application content, or database rows.
 
+
+## Staff workspace shortcuts
+
+The application button is public. Configure `GCC_STAFF_GROUP_ID` with the negative
+chat ID of a dedicated internal staff group, separate from the public community
+`GCC_GROUP_ID`. Telegram only guarantees other-user membership queries when the
+Bot is a group administrator. An ordinary group Bot may attempt the same query;
+if Telegram rejects it, only public navigation is shown. Do not promote a test
+Bot in the real staff group merely to run automated tests. On every private
+`/start` and welcome-only response,
+the Bot checks the actual sender's current group membership (5-second deadline).
+Members, administrators, creators and restricted users still marked as members
+see the three workspace buttons. Left/kicked users, unknown statuses, missing
+configuration and API failures see only the application button. No membership
+cache or history is stored, and no group messages are read for this check.
+
+`GCC_STAFF_USER_IDS` remains an optional explicit backup allowlist. Leave it empty
+if staff access should follow group membership exclusively; listed users retain
+shortcuts even after leaving the group. No username, community membership, stored
+role or operator status implicitly grants staff navigation. Configuration changes
+require restart; changes in group membership apply at the next welcome without
+restart. This does not expand Q&A or management permissions.
+
+Verify a current member and nonmember, then a departure and a Telegram failure.
+Old messages keep old buttons; the linked services must still enforce their own
+login and authorization. Do not commit real staff IDs or internal group IDs.
+
 ## Q&A delivery fallback acceptance
 
 Short Q&A replies keep their existing formatting. If Telegram explicitly rejects
