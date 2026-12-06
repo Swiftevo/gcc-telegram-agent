@@ -14,6 +14,7 @@ from gcc_agent.qa.history_facts import format_history_projection_reply
 from gcc_agent.qa.messages import COMMUNITY_INVITE_FOOTER
 from gcc_agent.qa.programme_comparison import select_reviewed_programme_comparison
 from gcc_agent.qa.payment_destinations import select_payment_destination_reply
+from gcc_agent.qa.donation_stats import select_donation_answer
 from gcc_agent.qa.route_selection import (
     SourceCandidate,
     choose_qa_source,
@@ -126,6 +127,7 @@ def check_link_first(
     fact = check_official_fact(text, lang, previous_messages)
     approved_cases = select_bot_qa_case_records(text, explicit_only=True, limit=2)
     comparison = select_reviewed_programme_comparison(text, lang, previous_messages)
+    donation = select_donation_answer(text, lang)
     project_match = None
     for name, url in PROJECT_LINKS.items():
         if re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", value):
@@ -155,10 +157,14 @@ def check_link_first(
         candidates.append(SourceCandidate("project", "named_project_link", True))
     if comparison.matched:
         candidates.append(SourceCandidate("comparison", "reviewed_comparison", True))
+    if donation.matched:
+        candidates.append(SourceCandidate("donation", "official_homepage_statistics"))
 
     selected = choose_qa_source(text, candidates)
     if selected == "comparison":
         return LinkResult(True, comparison.reply, "reviewed_comparison")
+    if selected == "donation":
+        return LinkResult(True, donation.reply, "official_donation_stats")
     if selected == "history":
         return LinkResult(True, format_history_projection_reply(history_projection, lang), f"history_{history_projection['projection_id']}")
     if selected == "case":

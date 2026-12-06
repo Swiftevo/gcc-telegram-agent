@@ -78,7 +78,7 @@ def choose_qa_source(query: str, candidates: list[SourceCandidate]) -> str | Non
             return "history"
         return "project"
 
-    for name in ("history", "university", "cohort4", "fact", "project"):
+    for name in ("donation", "history", "university", "cohort4", "fact", "project"):
         if name in by_name:
             return name
     return None

@@ -15,6 +15,35 @@
 - 指定頁面目前顯示專項基金入口，未明列 Cohort 5；按鈕沿用「查看官方申請表」等文案，不加入未核實的輪次、截止時間或開放狀態。沒有改動問答資格、公共基金路由或重啟 Bot 內申請流程。
 - 本地相關 30 個測試全部通過，涵蓋三語歡迎入口、非群成員入口、缺少 message 的更新及既有申請／私隱／存取流程。獨立測試 Bot 私訊 `/start` 已顯示 URL 按鈕，實際點擊後 Chrome 開啟指定 special 頁；尚未推送或部署 production。
 
+## 2026-12-04：2026 官網捐贈數據接入及 production 驗收
+
+- GCC content owner 指定官網首頁「捐贈數據」為 Bot 可用來源，確認它是 2026 年更新，與《2023–2025 公共物品之路》歷史報告分開；官網未列統計截止日，答案只說官網目前顯示。2026-12-04 核對首頁及 owner 截圖：`$1.15M+`、項目 `45+`、直接捐贈與配捐 `100+`、捐贈人次 `100+`、營運成本 `26%`，以及六分類和五地區展示值。
+- 新增獨立核准的靜態資料投影與確定性問答，保存來源、查核日期及缺少截止日的界線；不執行即時爬取，也不把它冒充實際撥款、milestone 驗收或現時累計。地圖總和 1,039K USD 與分類展示值不同，沒有獲核實的對賬口徑，Bot 不加總或推測差異。歷史報告和 2026 官網各用自己的來源。
+- PR #80 已 merge（`28a41db`）；main [Actions run 47163084306](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/47163084306) 的 Verify release 與 Fly deploy 均成功。合併後 `/healthz`、`/readyz`、`/opsz` 均為 200，ready 包含 application／webhook／database／Telegram 初始化，ops 顯示 `recent_incident: false`。本地完整 31 個測試檔、兩項資料 validator、compile 通過；最後的相關路由測試 32 個通過。
+- GCC owner 的真實 Telegram 私訊驗收：一般捐贈額問法回覆官網 `$1.15M+`、`45+`、`100+`、`26%`、查核日期及無統計截止日界線；地區問法列出北美 26K、拉美 10K、歐洲 209K、其他亞洲 269K、中國 525K USD，並明言不可自行加總為官網總額；歷史問法仍引用 2023–2025 報告及其舊地區金額。指定群組明確 mention 的歷史問法亦回覆同一歷史報告與來源。分類細項及當前數據的群組 route 已由自動測試覆蓋，未作逐題真實群組測試。只記錄文字結果，不上傳截圖、用戶 ID 或對話原文。
+- `DONATION-DATA-001` 移入 Done。官網沒有提供可核對的統計截止日或地圖總額對賬口徑；日後網站數字變更仍須 content owner 再審並透過 PR 更新靜態投影。
+
+## 2026-12-03：問答發送兜底（本地驗收通過，提交 PR）
+
+- PR #78 review 跟進：同步包含 #77、#79 的 main `06b4475`，解決本日誌衝突並保留雙方記錄；分段改為優先換行／空白，另保護緊貼中文、可容納於單段的來源 URL。超過 4,000 UTF-16 units 的無間斷 token 仍須硬切，已在 runbook 說明。新增網址跨界及行／詞邊界回歸測試；合併後本地完整 Verify release 的 compile、兩項資料 validator 及 30 個測試檔全部通過。GitHub CI 以更新後 PR checks 為準，未合併或部署。
+
+- Owner 要求按優先級逐項優化，本次只處理 Telegram 發送可靠性。固定答案、AI 回答與付款地址安全回覆共用發送函式；短訊息維持原格式，明確 entity parse rejection 才以純文字重試一次。網路 timeout 等不自動重送，避免重複訊息。
+- 長答案不再截斷，改用每段最多 4,000 UTF-16 units 的純文字依序發送，保留來源與尾句；按鈕只放最後一段，所有段落成功後才保存完整 exchange。分段中途失敗可能已有部分內容送達，不宣稱具備原子發送。
+- 新增格式拒絕、無關錯誤、timeout、emoji 邊界、長答案及完整發送後保存的回歸測試；人工驗收與 rollback 見 operations runbook。本地完整 runner 共 30 個測試檔：29 個直接通過；運維 HTTP 測試初次因 sandbox 禁止本機 bind 而失敗，允許本機監聽後該檔 14 個測試全部通過。新增 7 個發送回歸測試、case/history validation 及 diff whitespace 檢查通過。獨立本地測試 Bot 的真實 Telegram 驗證已完成：私訊及新建私密測試群的 Markdown entity rejection 均實際觸發純文字重發成功；5,096 UTF-16 units 的中文／emoji 測試文字分兩段送達；私訊 whoami 顯示 qa: yes，私訊及群組 explicit mention 的 contact 固定答案均已目視確認。OpenAI Key 尚未配置，未驗證真實 AI 生成。本機啟動須先 load_dotenv 再 import app，避免 persistence 模組過早讀取預設 DB_PATH；測試使用獨立 test_local.db。測試群升級 supergroup 後已更新群 ID。Owner 已確認本地表現可接受並授權提交 PR；尚未部署 production，不將本項記為 production Done。
+
+## 2026-12-03：QA-COUNT-001 production 私訊與群組驗收完成
+
+- PR #77 已 merge（`d834a41`）；main [Actions run 47121989670](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/47121989670) 的完整測試及 Fly deploy 均成功。部署 log 顯示 Machine `7813de2bdd3638` 進入 started／good state，smoke 與 health checks 通過，DNS 核對成功。
+- 合併後公開 `/healthz`、`/readyz`、`/opsz` 均回 200；application、webhook、database、Telegram 初始化及 backlog checks 正常，`recent_incident: false`。
+- GCC owner 提供真實私訊及指定群組明確 mention 的同題測試截圖。兩者均引用《2023–2025 公共物品之路》報告期「支持項目 45+」，說明不是已實際撥款項目數或現時累計總數，並附報告來源；沒有再回答「63 個」。只記錄驗收結果，不上傳截圖或用戶對話內容。
+- `QA-COUNT-001` 移入 Done。現時累計及實際撥款項目數仍未核實；本次修正沒有建立新的現行總數。
+
+## 2026-11-28：群組資助項目總數回答待修正
+
+- GCC owner 的真實群組 mention 測試確認新 Telegram 邀請尾句及公開群組預覽正常，亦發現 Bot 回答「已資助 63 個項目」。這個數字來自 `projects.yaml` 的 63 筆舊清冊；其中 55 筆仍為 `legacy_only`，清冊筆數不是已核實的資助或付款項目數。
+- 已核准的《2023–2025 公共物品之路》僅列出報告期「支持項目 45+」；Cohort 4 公告的較新總數與報告期間／口徑未對齊，現時累計及實際撥款項目數不可由這些來源推算。
+- `QA-COUNT-001` 提出移除舊清冊對 AI prompt 的總數暗示，並為通用總數問題提供附報告來源、明確時段與未知界線的短答。程式與測試尚待 PR merge 及 production 私訊／群組驗收；不能以此段日記宣稱線上回答已修復。
+
 ## 2026-11-24：PRIV-001F production 啟用與首次清理
 
 - PR #73 已 merge（`3ff6f32`）；Fly release v105 部署完成，Machine started、health check 1/1，`/healthz`、`/readyz`、`/opsz` 均為 200，`recent_incident: false`。
