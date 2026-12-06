@@ -1,6 +1,6 @@
 """Environment-backed configuration. Secrets are never given defaults."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 
 from dotenv import load_dotenv
@@ -22,11 +22,30 @@ def _bool(name: str, default: bool = False) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _user_ids(name: str) -> tuple[int, ...]:
+    """Parse an optional comma-separated allowlist, rejecting partial mistakes."""
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return ()
+    values = []
+    for part in raw.split(","):
+        token = part.strip()
+        if not token.isascii() or not token.isdecimal() or int(token) <= 0:
+            raise ValueError(f"{name} must contain positive numeric Telegram user IDs")
+        user_id = int(token)
+        if user_id not in values:
+            values.append(user_id)
+    return tuple(values)
+
+
 @dataclass(frozen=True)
 class Settings:
     bot_token: str = os.getenv("BOT_TOKEN", "")
     db_path: str = os.getenv("DB_PATH", "gcc_agent.db")
     admin_user_id: int = _int("ADMIN_USER_ID")
+    admin_command_user_ids: tuple[int, ...] = field(
+        default_factory=lambda: _user_ids("ADMIN_COMMAND_USER_IDS")
+    )
     gcc_group_id: int = _int("GCC_GROUP_ID")
     group_qa_enabled: bool = _bool("GROUP_QA_ENABLED")
     gcc_group_invite: str = os.getenv("GCC_GROUP_INVITE", "")

@@ -63,7 +63,7 @@ For administrators:
 /update_values              Reload values
 ```
 
-Telegram group users with `member`, `administrator`, or `creator` status, plus `ADMIN_USER_ID`, may assign identities to others.
+Only the operator named by `ADMIN_USER_ID` may use `/grant`, `/block`, and `/unblock`. The operator and additional administrators listed in `ADMIN_COMMAND_USER_IDS` may use `/status` and `/update_values` in a private chat without group membership or the daily Q&A quota; blocked accounts remain denied. Group membership never grants management authority.
 
 ## Data notice
 
@@ -95,7 +95,8 @@ Fill in `.env`:
 
 ```env
 BOT_TOKEN=Telegram Bot Token
-ADMIN_USER_ID=Administrator Telegram User ID
+ADMIN_USER_ID=Telegram User ID of the sole identity operator
+ADMIN_COMMAND_USER_IDS=Optional comma-separated Telegram User IDs for additional administrators
 GCC_GROUP_ID=GCC Telegram group ID
 GROUP_QA_ENABLED=false
 

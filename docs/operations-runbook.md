@@ -101,6 +101,20 @@ Backups, logs, administrator Telegram copies, and third-party data remain under
 
 ## Identity and access operator
 
+`ADMIN_USER_ID` also retains `/status` and `/update_values`. Optional
+`ADMIN_COMMAND_USER_IDS` adds numeric Telegram user IDs for those two private
+commands only; it does not grant `/grant`, `/block`, `/unblock`, or alert delivery.
+Use comma-separated positive IDs, with no usernames. An unset list adds nobody;
+an invalid list fails startup rather than partially granting access. Update the
+Fly secret and redeploy to add or remove an ID, then verify the new admin can
+use `/status`, a removed admin is denied, and an ordinary user is denied.
+These commands remain unavailable to blocked accounts. They do not require
+membership in `GCC_GROUP_ID` or consume the 20-per-day Q&A allowance. This
+release adds no extra administrator IDs. If authorization is wrong after a
+release, remove `ADMIN_COMMAND_USER_IDS` and redeploy; the original operator
+in `ADMIN_USER_ID` remains available. Follow the code rollback procedure below
+if the command route itself fails.
+
 - The Telegram user ID in `ADMIN_USER_ID` is the sole designated operator for
   `/grant`, `/block`, and `/unblock`. Membership of `GCC_GROUP_ID`, including group
   administrator status, does not confer operator authority. If `ADMIN_USER_ID`

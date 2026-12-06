@@ -63,7 +63,7 @@
 /update_values              重新载入价值观
 ```
 
-GCC Telegram 群的 `member`、`administrator`、`creator` 以及 `ADMIN_USER_ID` 可以为其他用户设置身份。
+仅 `ADMIN_USER_ID` 指定的 operator 可使用 `/grant`、`/block`、`/unblock`。`/status` 和 `/update_values` 可由该 operator 及 `ADMIN_COMMAND_USER_IDS` 中额外指定的管理员在私聊使用，不受群组成员资格或每日问答限额影响；已封锁账号仍不能使用。群组身份不授予管理权限。
 
 ## 数据告知
 
@@ -95,7 +95,8 @@ cp .env.example .env
 
 ```env
 BOT_TOKEN=Telegram Bot Token
-ADMIN_USER_ID=管理员 Telegram User ID
+ADMIN_USER_ID=唯一身份操作员的 Telegram User ID
+ADMIN_COMMAND_USER_IDS=可选，额外管理员的 Telegram User ID，以逗号分隔
 GCC_GROUP_ID=GCC Telegram 群组 ID
 GROUP_QA_ENABLED=false
 

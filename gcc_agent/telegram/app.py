@@ -41,10 +41,11 @@ from gcc_agent.qa.handler import handle_general
 from gcc_agent.access.guard import (
     PRIVATE_GROUP_QA_REASON,
     detect_language,
+    run_admin_guard,
     run_group_qa_guard,
     run_guard,
 )
-from gcc_agent.telegram.router import route
+from gcc_agent.telegram.router import ADMIN_COMMANDS, route
 from gcc_agent.telegram.language import (
     LANGUAGE_PROMPTS,
     LANGUAGE_SAVED,
@@ -147,9 +148,7 @@ async def handle_message(update: Update, context) -> None:
     if not guard.passed:
         return
     result = await route(update, context, guard)
-    if result.mode == "admin":
-        await handle_admin(update, context, guard, result.command)
-    elif result.mode == "legacy_application":
+    if result.mode == "legacy_application":
         session = await get_active_session(guard.user.user_id)
         if session is not None and has_legacy_application_data(session):
             await archive_legacy_application_session(session.session_id)
@@ -161,6 +160,20 @@ async def handle_message(update: Update, context) -> None:
         await handle_general(update, context, guard, allow_application=False)
     else:
         await handle_general(update, context, guard)
+
+
+async def handle_admin_command(update: Update, context) -> None:
+    if update.message is None:
+        return
+    tokens = (update.message.text or "").split(maxsplit=1)
+    if not tokens:
+        return
+    command = tokens[0].split("@", 1)[0].lower()
+    if command not in ADMIN_COMMANDS:
+        return
+    guard = await run_admin_guard(update)
+    if guard.passed:
+        await handle_admin(update, context, guard, command)
 
 
 async def handle_group_message(update: Update, context) -> None:
@@ -310,6 +323,9 @@ def build_application() -> Application:
     app.add_handler(CommandHandler("block", handle_block, filters=private))
     app.add_handler(CommandHandler("unblock", handle_unblock, filters=private))
     app.add_handler(CommandHandler("whoami", handle_whoami, filters=private))
+    app.add_handler(
+        CommandHandler(("status", "update_values"), handle_admin_command, filters=private)
+    )
     app.add_handler(CallbackQueryHandler(handle_callback))
     app.add_handler(MessageHandler(filters.TEXT & filters.ChatType.PRIVATE, handle_message))
     app.add_handler(MessageHandler(filters.TEXT & filters.ChatType.GROUPS, handle_group_message))
