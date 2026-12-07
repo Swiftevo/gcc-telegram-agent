@@ -63,6 +63,13 @@ GCC 的正式 data owner、可存取 production 的人員名單、SMTP operator�
 > 定義更新欄位。此決定尚未核實 Fly／GitHub／備份等平台是否只有該人可存取，亦不會
 > 因更新角色欄位而自動改變平台權限；核對與撤權仍屬 `PRIV-001H`。
 
+> 2026-12-08 後續核對：GitHub repository 權限匯總為 1 admin／3 write；main ruleset
+> 要求 PR 與一項檢查，但批准人數為 0，main deploy 使用 repository 層級的
+> `FLY_API_TOKEN`。因此 write 協作者仍有間接部署路徑。Fly 帳號、現存手動備份、
+> 管理員 Telegram chat 歷史通知及當前 snapshot 狀態未核實，不能宣稱只有一人
+> 能接觸 production 資料。GCC owner 暫不建立新離站備份；MVP 操作界線詳見
+> [`operations-runbook.md`](operations-runbook.md)。`PRIV-001H` 保持未完成。
+
 ## 系統資料流
 
 ```text
@@ -200,7 +207,7 @@ request metadata 的完整內容未有可核實的 retention 或定期敏感資�
 | 複本 | 內容 | 現況 |
 |---|---|---|
 | Fly encrypted volume | 完整 live SQLite | `/data`，單一 NRT Machine 掛載 |
-| Fly scheduled snapshots | 完整 SQLite volume block data | volume 設定 retention 14 日；舊 snapshot 可沿用建立時的 5 日設定 |
+| Fly scheduled snapshots | 完整 SQLite volume block data | 2026-12-08 控制台顯示每日 snapshot；頁面標示保留 5 日，清單仍有約 14 日舊項目，有效保留期／可還原窗口待核對；歷史曾設為 14 日 |
 | 手動 SQLite backup | 完整 SQLite，包括 email、對話、draft、credential hash | 工具由 operator 指定輸出位置；manifest 含 checksum、size、migration version、各 table row counts，不含 row content |
 | Restore drill copy | snapshot／backup 的完整臨時副本 | runbook 要求隔離、核對 target 後清理；沒有 application-level deletion propagation |
 | Session duplication | `messages_json` 與 `messages` | 刪除其中一處不會自動清除另一處，需明確 transaction |

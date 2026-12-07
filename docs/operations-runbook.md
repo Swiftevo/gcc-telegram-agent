@@ -13,6 +13,61 @@ Keep the named holder and actual platform accounts in a private register based o
 not in this public repository. Changing this role assignment does not change Fly,
 GitHub, backup or Telegram permissions: review and update each platform separately.
 The actual account inventory and backup boundaries remain part of `PRIV-001H`.
+The operator owns routine direct data inspection, backup and restore. GCC also
+authorises the current GitHub write collaborators as co-deployment maintainers;
+they can indirectly affect production through the main deployment workflow.
+Keep their changeable membership in the private register. Do not describe this
+arrangement as exclusive effective access by one person.
+
+## `PRIV-001H` minimum access and copy review
+
+- The intended direct production-data access holder is `PRODUCTION_ACCESS_OPERATOR`.
+  Verify actual Fly app/org roles, GitHub co-deployment roles, backup locations
+  and administrator Telegram chat membership against the private access
+  register. Do not commit account names or credentials.
+- Review redacted Fly logs after a deploy or operations alert, using event type,
+  timestamp and exception class. Do not copy raw user messages, full database
+  rows or provider credentials into GitHub issues or the public project log.
+  `/opsz` and the existing alert workflow provide the routine signal; no new
+  long-term log export is introduced.
+- Fly scheduled snapshots are the current recovery copy. On 2026-12-08, the
+  production volume page showed daily snapshots and a recent completed entry
+  (2026-12-07 15:08 UTC). Its retention caption said 5 days, while the visible
+  list still included entries about 14 days old. Treat effective retention as
+  unresolved; check the current setting and actual usable restore points before
+  relying on a 14-day window.
+  GCC owner decided on 2026-12-08 not to create new offsite backups for this MVP.
+  Existing manual or restore copies have not yet been inventoried. Any temporary
+  SQLite copy created for maintenance is tracked privately and cleared after
+  verification under [`sqlite-backup-restore.md`](sqlite-backup-restore.md).
+- Telegram carries updates and replies; OpenAI receives the current question and
+  up to 20 recent messages only on the AI path. SMTP verification is disabled.
+  The administrator chat receives generic operations alerts; whether it still
+  holds old application notifications remains unverified. Bot SQLite cleanup
+  does not delete Telegram, OpenAI or Fly provider copies.
+- When this role changes, first record the new holder and effective date in the
+  private register. Remove the former holder's direct Fly, backup and Telegram
+  data access; separately decide whether their GitHub co-deployment role remains
+  authorised. Rotate credentials they could use, verify the new holder can
+  perform the necessary checks, and verify revoked paths no longer work. Record
+  only the completion date and aggregate result in the public project log.
+
+On 2026-12-08 the repository had one GitHub admin and three write collaborators.
+The active main ruleset required a PR and one status check, but zero approving
+reviews; `FLY_API_TOKEN` was a repository Actions secret used on main deploys.
+Therefore GitHub write access offers an indirect production deploy path. GCC
+owner accepted the three current write collaborators as co-deployment
+maintainers on 2026-12-08. This is an intentional shared deployment boundary,
+not a claim that they hold Fly Team membership or perform routine data reads.
+The repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
+`RELEASE-001`.
+
+Fly's production organization Team page showed one Admin member and no other
+members. The organization Tokens page and app Deploy Tokens page showed no
+tokens in those categories, while the legacy personal access token page listed
+11 entries. Their current use and any relationship to the GitHub Actions secret
+were not established. Do not revoke an unidentified token or claim that the
+Fly Team page alone proves exclusive effective access.
 
 ## Q&A delivery fallback acceptance
 
