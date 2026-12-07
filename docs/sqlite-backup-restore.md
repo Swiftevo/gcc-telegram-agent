@@ -13,7 +13,7 @@ Telegram token 或其他 Fly secrets 不屬於 SQLite 還原；它們需要另�
 | Owner | `PRODUCTION_ACCESS_OPERATOR`；實際負責人在 GCC 私有 access register 更新，公開 repo 不記帳號 |
 | RPO | 最多 24 小時；任何 DB migration 前另做 on-demand snapshot |
 | RTO | 事故確認後 2 小時內恢復；這是演練後的操作目標，不是平台 SLA |
-| Fly snapshot retention | 14 日 |
+| Fly snapshot retention | 待核對：2026-12-08 控制台標示保留 5 日，但清單仍列出約 14 日前的 snapshot；不能據此承諾 14 日可還原窗口 |
 | Restore drill | 每季一次，及 schema／storage 流程重大改動後一次 |
 
 RPO 是事故時最多可接受遺失多少時間的資料；RTO 是確認事故後恢復服務的
@@ -25,6 +25,11 @@ RPO 是事故時最多可接受遺失多少時間的資料；RTO 是確認事故
 2. DB migration 前的 on-demand snapshot：縮短高風險改動的回復點距離。
 3. SQLite application-consistent 備份工具：只在獲指定 operator 核准的維護／還原作業中
    使用；目前沒有已核實的定期執行或離站上傳。不可用普通 `cp` 複製運行中的 DB。
+
+2026-12-08 Fly 控制台唯讀核對：`gcc_agent_data` 為加密、附著於唯一 Machine 的
+1 GB volume；頁面列出每日 snapshot，最新可見項目建立於 2026-12-07 15:08 UTC。
+頁面未顯示每筆 snapshot 的 `created` 狀態或可還原性，亦未消除上表保留期差異。
+正式 migration 前仍須按下文用 Fly CLI 核對狀態並建立 on-demand snapshot。
 
 Snapshot 及 SQLite 備份均包含 Telegram identity、email、對話和申請草稿。只可讓
 指定 operator 存取，不得放入 Git、一般 CI artifact、公開連結或未加密儲存。

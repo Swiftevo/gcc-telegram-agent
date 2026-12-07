@@ -25,8 +25,12 @@ The actual account inventory and backup boundaries remain part of `PRIV-001H`.
   rows or provider credentials into GitHub issues or the public project log.
   `/opsz` and the existing alert workflow provide the routine signal; no new
   long-term log export is introduced.
-- Fly scheduled snapshots are the current recovery copy (documented retention:
-  14 days); verify the live volume setting and a recent completed snapshot.
+- Fly scheduled snapshots are the current recovery copy. On 2026-12-08, the
+  production volume page showed daily snapshots and a recent completed entry
+  (2026-12-07 15:08 UTC). Its retention caption said 5 days, while the visible
+  list still included entries about 14 days old. Treat effective retention as
+  unresolved; check the current setting and actual usable restore points before
+  relying on a 14-day window.
   GCC owner decided on 2026-12-08 not to create new offsite backups for this MVP.
   Existing manual or restore copies have not yet been inventoried. Any temporary
   SQLite copy created for maintenance is tracked privately and cleared after
@@ -50,6 +54,13 @@ path. Do not claim the designated operator is the only effective production
 access holder until that path is restricted or explicitly accepted. The
 repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
 `RELEASE-001`.
+
+Fly's production organization Team page showed one Admin member and no other
+members. The organization Tokens page and app Deploy Tokens page showed no
+tokens in those categories, while the legacy personal access token page listed
+11 entries. Their current use and any relationship to the GitHub Actions secret
+were not established. Do not revoke an unidentified token or claim that the
+Fly Team page alone proves exclusive effective access.
 
 ## Q&A delivery fallback acceptance
 
