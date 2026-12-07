@@ -4,6 +4,16 @@ This runbook covers process, database, Telegram webhook, operations alerts, depl
 and Machine incidents for `gcc-public-goods-bot`. It must not contain secret
 values, user messages, email addresses, application content, or database rows.
 
+## Production data access owner
+
+`PRODUCTION_ACCESS_OPERATOR` is the changeable role for the person authorised to
+access production data. GCC has assigned it to the current GCC owner for now.
+Keep the named holder and actual platform accounts in a private register based on
+[`production-access-register.template.md`](production-access-register.template.md),
+not in this public repository. Changing this role assignment does not change Fly,
+GitHub, backup or Telegram permissions: review and update each platform separately.
+The actual account inventory and backup boundaries remain part of `PRIV-001H`.
+
 ## Q&A delivery fallback acceptance
 
 Short Q&A replies keep their existing formatting. If Telegram explicitly rejects

@@ -3,6 +3,11 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-07：PRIV-001H production 資料存取負責人決定
+
+- GCC owner 指定目前由本人暫任 production 資料存取負責人；公開文件只使用可變更的角色鍵 `PRODUCTION_ACCESS_OPERATOR`，個人帳號與實際平台角色留在 GCC 私有 access register，日後換人更新該 register。公開 repo 只提供空白模板。
+- 角色鍵不是 Bot 環境變數，也不會自動授予或撤銷 Fly、GitHub、備份或 Telegram 權限。實際帳號清單、唯一存取的核實、備份／logs／第三方邊界及撤權仍屬未完成的 `PRIV-001H`；本次不更動平台權限、Bot 行為或 production 資料。
+
 ## 2026-12-07：PRIV-001G 優先級調整
 
 - GCC owner 決定將用戶主動查閱、匯出及刪除資料流程 `PRIV-001G` 由 P1 後移至 P2，排在現有 P1 工作及 `PRIV-001H` 之後。原因是 `PRIV-001F` 的 30 日一般問答與 90 日合資格閒置身份 live SQLite 定期清理已運作；`PRIV-001G` 仍須依賴 `ACCESS-002` 的身份生命週期及 `PRIV-001H` 的備份／外部副本邊界。
