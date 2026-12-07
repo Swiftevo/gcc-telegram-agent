@@ -38,8 +38,9 @@
 
 原本單一 `PRIV-001` 已於 2026-09-13 拆成 `PRIV-001A` 至 `PRIV-001H`；A–F 已完成。
 `ACCESS-001` 已收起 email verification；`GROUP-ACCESS-002` 亦已讓指定群組現任成員
-使用私人一般問答並完成 production 驗收。G–H 的表內次序仍只是方便檢視的暫定排列，
-不會自動開始。
+使用私人一般問答並完成 production 驗收。GCC owner 於 2026-12-07 決定將 `PRIV-001G`
+降至 P2、排在 P1 工作之後：30／90 日 live SQLite 定期清理已運作，主動查閱／匯出／刪除
+流程仍待 `ACCESS-002`；`PRIV-001H` 維持 P1，其表內次序仍屬暫定，不會自動開始。
 
 2026-12-07 流程圖盤點的管理員命令斷點 `ADMIN-CMD-001` 已完成；其餘問答斷點由
 `QA-LIMIT-001`、`QA-CLARIFY-001` 承接；`projects.yaml` 的 runtime 文件矛盾由 `DOC-RUNTIME-001`
@@ -49,7 +50,6 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 
 | 次序 | ID | 優先級 | 工作 | 完成定義／出口條件 | 依賴 |
 |---:|---|---|---|---|---|
-| 4* | PRIV-001G | P1 | **提供用戶資料查閱、匯出及刪除流程** | 驗證 requestor，只處理自己的資料；完整涵蓋重複儲存及關聯 row，記錄最小 audit，清楚說明 backup／Telegram 外部副本延遲 | PRIV-001C、PRIV-001D、PRIV-001F；ACCESS-002 |
 | 5* | PRIV-001H | P1 | **治理 backup、logs、第三方及 production 存取** | 定義 data owner、access register、provider／admin chat 邊界、logs review、snapshot／manual backup retention、離站儲存及 incident／撤權 runbook | PRIV-001A；GCC owner 決定；REPO-GOV-001 |
 | 7 | ACCESS-002 | P1 | **補完現有管理命令與身份生命週期** | `/block`、`/unblock`、operator 最小 audit 與即時撤銷測試納入 `ACCESS-PAY-001`；剩餘：group membership 退出後的完整身份生命週期、保存及撤銷政策；不在本項重啟 email verification | TEST-001；ACCESS-001；PRIV-001D；ACCESS-PAY-001 |
 | 8 | RELEASE-001 | P1 | **鎖定 release workflow 與部署工具供應鏈** | 所有 GitHub Actions 固定到已核實的完整 commit SHA；移除 `setup-flyctl@master` 並固定 Fly deployment tooling；建立由 PR／完整 gate 審核的定期更新政策；main test／deploy 可追溯至同一 commit，production image SHA 相符 | TEST-001、OPS-001 |
@@ -58,6 +58,7 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 | 10 | REPO-HISTORY-001 | P1 | **處理公開 Git history 可能仍保留的已移除存取資料** | 在不重新輸出 credential 原值的前提下，核實相關歷史 commit／path 及來源存取是否仍有效；如仍有效，先由來源 owner 撤銷或輪替；盤點 forks、clones、GitHub cache 及 collaborator 影響，記錄殘餘風險；另行治理決定是否需要 history rewrite，只有取得明確批准、備份及協作重置方案後才可 force-push／要求重新 clone | PGDATA-002；PRIV-001H；REPO-GOV-001；來源 owner |
 | 11 | REPO-GOV-001 | P2 | **確立多人 contributor／AI Agent 的 repository 與 release 治理** | Trunk-based model、main-only 文件／workflow 及移除無獨有 commit 的 `dev` 已完成；剩餘：盤點三位 collaborators 並採最小權限；以 CODEOWNERS 只為敏感路徑要求非作者 approval，定義 owner、emergency hotfix 及 backup operator 訓練；建立單一 `docs/ai-agent-guide.md`，規定開工必讀、TODO／scope、架構、敏感資料、production 授權、事實來源、測試與完成記錄；按實際工具加入薄入口檔並建立 PR template | 敏感 owner／backup operator 最終確認；TEST-001；PRIV-001H 共享 access register |
 | 12 | RELEASE-DRILL-001 | P2 | **在隔離環境完成 image rollback／roll-forward 演練** | 使用不含 production token、volume 或真實流量的隔離環境，選定可追溯的 current／known-good images，實際 rollback 再 roll-forward；驗證 endpoints、logs、image SHA、schema compatibility 及恢復時間；留下 operator、時間、證據和失敗處理；production 演練另需 maintenance window | RELEASE-001、OPS-001、DATA-001 |
+| 13 | PRIV-001G | P2 | **提供用戶資料查閱、匯出及刪除流程** | 驗證 requestor，只處理自己的資料；完整涵蓋重複儲存及關聯 row，記錄最小 audit，清楚說明 backup／Telegram 外部副本延遲 | PRIV-001C、PRIV-001D、PRIV-001F；ACCESS-002；PRIV-001H 副本邊界 |
 | 14 | ONBOARDING-RUNTIME-001 | P2 | **把核准的新手內容接入輕量、問題驅動問答** | 僅讓 `GCC_GROUP_ID` 現任 human 成員使用；以 `data/onboarding.yaml` approved topics 作 deterministic-first 回答，每次最多一個自然延伸提示、不建立按鈕選單；不自動抓飛書、不新增永久興趣 profile、不改申請／管理能力；以已核准 Cohort 4 OPS 方向為現行優先內容；完整 private／group、rate-limit、session、fallback、fact-boundary、production E2E 及 rollback 驗收 | `ONBOARDING-CONTENT-001` baseline；Cohort 4 owner priority 已定；P1 scope freeze；多語另見 `ONBOARDING-I18N-001` |
 | 14a | COHORT4-WEB-001 | P2 | **對齊官網仍顯示的舊四類及表格入口** | 由網站內容 owner 確認公共基金頁、Cohort 4 項目表格、任何舊個人基本收入表格及公告之間的方向、日期和入口；更新公開網站或清楚標示舊輪次，避免 Bot 與網站互相矛盾；不由 Bot 自動改網站 | GCC 網站內容 owner；COHORT4-FACT-001 |
 | 14b | UNIVERSITY-2026-SOURCE-001 | P2 | **同步高校計劃表格、附錄及官網入口** | 外部表格的校友聯動改為 owner 核准的 150 USD／場；附錄日常運營改為按年度申請；官網舊高校 Web3／通用專項入口標清 2025 歷史與 2026 新計劃，ETH City 仍為獨立線；變更後重驗公開頁及 Bot 路由 | GCC 表格／網站 owner；UNIVERSITY-2026-FACT-001 |
