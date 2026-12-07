@@ -2,11 +2,12 @@
 
 Keep the completed register in GCC-controlled private storage. Do not commit personal accounts, access tokens, backup locations or a filled copy to this public repository.
 
-`PRODUCTION_ACCESS_OPERATOR` is the changeable role assignment for the person authorised to access production data. The current GCC owner holds this role for now; replace the holder in the private register when responsibility changes. This key is not a Bot environment variable and does not grant access by itself. Fly, GitHub and other platform permissions must be changed in those platforms and checked separately.
+`PRODUCTION_ACCESS_OPERATOR` is the changeable role assignment for routine direct production data operations. The current GCC owner holds this role for now; replace the holder in the private register when responsibility changes. The current GitHub write collaborators are authorised co-deployment maintainers and have an indirect route to production through the deploy workflow. Keep their roster here, not in the public repository. This key is not a Bot environment variable and does not grant access by itself. Fly, GitHub and other platform permissions must be changed in those platforms and checked separately.
 
 | Field | Private register value |
 |---|---|
 | `PRODUCTION_ACCESS_OPERATOR` holder | |
+| GitHub co-deployment maintainers and effective dates | |
 | Effective date and GCC approver | |
 | Fly production app, logs, volume and snapshots: accounts and roles verified | |
 | Fly legacy personal tokens: purpose, holder, last use and required revocation checked | |

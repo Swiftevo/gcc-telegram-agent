@@ -13,13 +13,18 @@ Keep the named holder and actual platform accounts in a private register based o
 not in this public repository. Changing this role assignment does not change Fly,
 GitHub, backup or Telegram permissions: review and update each platform separately.
 The actual account inventory and backup boundaries remain part of `PRIV-001H`.
+The operator owns routine direct data inspection, backup and restore. GCC also
+authorises the current GitHub write collaborators as co-deployment maintainers;
+they can indirectly affect production through the main deployment workflow.
+Keep their changeable membership in the private register. Do not describe this
+arrangement as exclusive effective access by one person.
 
 ## `PRIV-001H` minimum access and copy review
 
 - The intended direct production-data access holder is `PRODUCTION_ACCESS_OPERATOR`.
-  Verify actual Fly app/org roles, GitHub roles, backup locations and administrator
-  Telegram chat membership against the private access register before claiming
-  exclusive access. Do not commit account names or credentials.
+  Verify actual Fly app/org roles, GitHub co-deployment roles, backup locations
+  and administrator Telegram chat membership against the private access
+  register. Do not commit account names or credentials.
 - Review redacted Fly logs after a deploy or operations alert, using event type,
   timestamp and exception class. Do not copy raw user messages, full database
   rows or provider credentials into GitHub issues or the public project log.
@@ -41,18 +46,20 @@ The actual account inventory and backup boundaries remain part of `PRIV-001H`.
   holds old application notifications remains unverified. Bot SQLite cleanup
   does not delete Telegram, OpenAI or Fly provider copies.
 - When this role changes, first record the new holder and effective date in the
-  private register. Remove the former holder's Fly, GitHub, backup and Telegram
-  access; rotate credentials they could use; verify the new holder can perform
-  the necessary checks and the former holder no longer can. Record only the
-  completion date and aggregate result in the public project log.
+  private register. Remove the former holder's direct Fly, backup and Telegram
+  data access; separately decide whether their GitHub co-deployment role remains
+  authorised. Rotate credentials they could use, verify the new holder can
+  perform the necessary checks, and verify revoked paths no longer work. Record
+  only the completion date and aggregate result in the public project log.
 
 On 2026-12-08 the repository had one GitHub admin and three write collaborators.
 The active main ruleset required a PR and one status check, but zero approving
 reviews; `FLY_API_TOKEN` was a repository Actions secret used on main deploys.
-Therefore GitHub write access currently offers an indirect production deploy
-path. Do not claim the designated operator is the only effective production
-access holder until that path is restricted or explicitly accepted. The
-repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
+Therefore GitHub write access offers an indirect production deploy path. GCC
+owner accepted the three current write collaborators as co-deployment
+maintainers on 2026-12-08. This is an intentional shared deployment boundary,
+not a claim that they hold Fly Team membership or perform routine data reads.
+The repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
 `RELEASE-001`.
 
 Fly's production organization Team page showed one Admin member and no other
