@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-08：PRIV-001H Fly 快照唯讀複核
+
+- Fly production 控制台顯示 `gcc_agent_data` 為加密、已附著單一 NRT Machine 的 1 GB volume；快照頁寫每日建立、保留 5 日，最近列出的一筆時間為 2026-12-07 15:08 UTC，也列出約 14 日前的舊項目。`How to use?` 只顯示從所選 snapshot 建立新 volume 的指令，並沒有顯示該筆狀態或成功還原的證據。
+- [Fly 官方快照文件](https://docs.fly.io/volumes/snapshots/)說保留期可設定為 1–60 日，修改只影響新快照、不改已有快照。這可以解釋為何目前頁面寫 5 日而仍列出較舊項目，但未證明本 volume 曾改過設定，亦未證明舊項目可還原。現行規劃只按頁面標示的 5 日，不承諾 14 日；逐筆 `status`／`retention days` 及實際可還原窗口仍待核對。
+- 控制台的目前 app configuration 沒有 `mounts.snapshot_retention` 項目。本機 `fly.exe` 是指向不存在的 `flyctl.exe` 的連結，故本次沒有成功執行 CLI 的唯讀 `volumes show`／`volumes snapshots list`；沒有建立或還原 snapshot、修改設定或讀取 SQLite 內容。`PRIV-001H` 仍在 Next up，後續用可運作的 CLI 或 Fly 支援核對逐筆狀態，另處理 token、舊副本、管理員 chat 與私有 access register。
+
 ## 2026-12-08：ACCESS-002 優先級調整
 
 - GCC owner 同意把 `ACCESS-002` 由 P1 後移至 P2。現時指定群組的私人問答每次即時查核成員資格，退群後下次查核即不再獲得一般問答資格；普通閒置身份已有 90 日清理。`ACCESS-PAY-001` 已完成 operator-only `/block`／`/unblock`、操作紀錄與即時撤銷測試。
