@@ -3,6 +3,11 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-08：ACCESS-002 優先級調整
+
+- GCC owner 同意把 `ACCESS-002` 由 P1 後移至 P2。現時指定群組的私人問答每次即時查核成員資格，退群後下次查核即不再獲得一般問答資格；普通閒置身份已有 90 日清理。`ACCESS-PAY-001` 已完成 operator-only `/block`／`/unblock`、操作紀錄與即時撤銷測試。
+- 尚待處理的是人工授予的特殊身份及封鎖紀錄應在何時降級、撤銷或保留，以及誰執行與核對。這是後續身份治理工作，不代表退群者仍可使用一般問答；`ACCESS-002` 保持 Next up，`PRIV-001G` 仍以它為依賴。本次只調整待辦與記錄，不更動 Bot 權限、清理程式或 production 資料。
+
 ## 2026-12-08：PRIV-001H 最小存取與副本核對
 
 - GCC owner 決定保留現有 3 位 GitHub write 協作者，列作共同部署人員；指定 `PRODUCTION_ACCESS_OPERATOR` 負責日常直接資料操作。GitHub Actions 的間接 production 路徑因此被明確接受，不能稱只有一人具有效存取；共同部署名單及日後換人記錄應保存在私有 access register，公開 repo 不列帳號。
