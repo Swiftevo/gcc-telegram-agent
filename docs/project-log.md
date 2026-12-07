@@ -3,6 +3,11 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-07：PRIV-001G 優先級調整
+
+- GCC owner 決定將用戶主動查閱、匯出及刪除資料流程 `PRIV-001G` 由 P1 後移至 P2，排在現有 P1 工作及 `PRIV-001H` 之後。原因是 `PRIV-001F` 的 30 日一般問答與 90 日合資格閒置身份 live SQLite 定期清理已運作；`PRIV-001G` 仍須依賴 `ACCESS-002` 的身份生命週期及 `PRIV-001H` 的備份／外部副本邊界。
+- 本次只調整待辦次序，沒有建立查閱／匯出／刪除入口、改變保存期限或處理 production 用戶資料。現有定期清理及 `/privacy` 告知維持原定範圍；`PRIV-001G` 尚未完成。
+
 ## 2026-12-07：ADMIN-CMD-001 管理員命令獨立權限與 production 驗收
 
 - PR #85 已 merge（`fbcb62f`）；main [Actions run 47717999272](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/47717999272) 的 Verify release、完整 32 個測試檔與 Fly deploy 均成功。本地同一完整測試入口亦通過。
