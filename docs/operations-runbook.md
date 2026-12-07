@@ -14,6 +14,43 @@ not in this public repository. Changing this role assignment does not change Fly
 GitHub, backup or Telegram permissions: review and update each platform separately.
 The actual account inventory and backup boundaries remain part of `PRIV-001H`.
 
+## `PRIV-001H` minimum access and copy review
+
+- The intended direct production-data access holder is `PRODUCTION_ACCESS_OPERATOR`.
+  Verify actual Fly app/org roles, GitHub roles, backup locations and administrator
+  Telegram chat membership against the private access register before claiming
+  exclusive access. Do not commit account names or credentials.
+- Review redacted Fly logs after a deploy or operations alert, using event type,
+  timestamp and exception class. Do not copy raw user messages, full database
+  rows or provider credentials into GitHub issues or the public project log.
+  `/opsz` and the existing alert workflow provide the routine signal; no new
+  long-term log export is introduced.
+- Fly scheduled snapshots are the current recovery copy (documented retention:
+  14 days); verify the live volume setting and a recent completed snapshot.
+  GCC owner decided on 2026-12-08 not to create new offsite backups for this MVP.
+  Existing manual or restore copies have not yet been inventoried. Any temporary
+  SQLite copy created for maintenance is tracked privately and cleared after
+  verification under [`sqlite-backup-restore.md`](sqlite-backup-restore.md).
+- Telegram carries updates and replies; OpenAI receives the current question and
+  up to 20 recent messages only on the AI path. SMTP verification is disabled.
+  The administrator chat receives generic operations alerts; whether it still
+  holds old application notifications remains unverified. Bot SQLite cleanup
+  does not delete Telegram, OpenAI or Fly provider copies.
+- When this role changes, first record the new holder and effective date in the
+  private register. Remove the former holder's Fly, GitHub, backup and Telegram
+  access; rotate credentials they could use; verify the new holder can perform
+  the necessary checks and the former holder no longer can. Record only the
+  completion date and aggregate result in the public project log.
+
+On 2026-12-08 the repository had one GitHub admin and three write collaborators.
+The active main ruleset required a PR and one status check, but zero approving
+reviews; `FLY_API_TOKEN` was a repository Actions secret used on main deploys.
+Therefore GitHub write access currently offers an indirect production deploy
+path. Do not claim the designated operator is the only effective production
+access holder until that path is restricted or explicitly accepted. The
+repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
+`RELEASE-001`.
+
 ## Q&A delivery fallback acceptance
 
 Short Q&A replies keep their existing formatting. If Telegram explicitly rejects

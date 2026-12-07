@@ -63,6 +63,13 @@ GCC 的正式 data owner、可存取 production 的人員名單、SMTP operator�
 > 定義更新欄位。此決定尚未核實 Fly／GitHub／備份等平台是否只有該人可存取，亦不會
 > 因更新角色欄位而自動改變平台權限；核對與撤權仍屬 `PRIV-001H`。
 
+> 2026-12-08 後續核對：GitHub repository 權限匯總為 1 admin／3 write；main ruleset
+> 要求 PR 與一項檢查，但批准人數為 0，main deploy 使用 repository 層級的
+> `FLY_API_TOKEN`。因此 write 協作者仍有間接部署路徑。Fly 帳號、現存手動備份、
+> 管理員 Telegram chat 歷史通知及當前 snapshot 狀態未核實，不能宣稱只有一人
+> 能接觸 production 資料。GCC owner 暫不建立新離站備份；MVP 操作界線詳見
+> [`operations-runbook.md`](operations-runbook.md)。`PRIV-001H` 保持未完成。
+
 ## 系統資料流
 
 ```text

@@ -10,7 +10,7 @@ Telegram token 或其他 Fly secrets 不屬於 SQLite 還原；它們需要另�
 | Production app | `gcc-public-goods-bot` |
 | Production volume | `vol_vde858w7nwx75564`／`gcc_agent_data`，`nrt` |
 | 資料庫 | `/data/gcc_agent.db` |
-| Owner | GCC bot operator（目前由 `Swiftevo` 負責 Fly 操作及演練） |
+| Owner | `PRODUCTION_ACCESS_OPERATOR`；實際負責人在 GCC 私有 access register 更新，公開 repo 不記帳號 |
 | RPO | 最多 24 小時；任何 DB migration 前另做 on-demand snapshot |
 | RTO | 事故確認後 2 小時內恢復；這是演練後的操作目標，不是平台 SLA |
 | Fly snapshot retention | 14 日 |
@@ -19,12 +19,12 @@ Telegram token 或其他 Fly secrets 不屬於 SQLite 還原；它們需要另�
 RPO 是事故時最多可接受遺失多少時間的資料；RTO 是確認事故後恢復服務的
 目標時間。現時每日 snapshot 不能保證保存事故前最後 24 小時內的寫入。
 
-## 三道保護
+## 現行保護與備用工具
 
 1. Fly 每日 scheduled snapshot：處理 volume／host 故障和短期誤刪。
 2. DB migration 前的 on-demand snapshot：縮短高風險改動的回復點距離。
-3. SQLite application-consistent 備份：使用 SQLite backup API 建立經驗證的副本，
-   作為日後傳到獨立 object storage 的來源；不可用普通 `cp` 複製運行中的 DB。
+3. SQLite application-consistent 備份工具：只在獲指定 operator 核准的維護／還原作業中
+   使用；目前沒有已核實的定期執行或離站上傳。不可用普通 `cp` 複製運行中的 DB。
 
 Snapshot 及 SQLite 備份均包含 Telegram identity、email、對話和申請草稿。只可讓
 指定 operator 存取，不得放入 Git、一般 CI artifact、公開連結或未加密儲存。
@@ -69,9 +69,10 @@ python -m gcc_agent.ops.sqlite_backup create \
 - 產生 SHA-256、row counts 和 JSON manifest，但不輸出實際個人資料；
 - 以 atomic rename 發佈已驗證檔案，權限設為 owner-only。
 
-`/data/backups` 仍在同一個 production volume，只是安全的中間檔，不算離站備份。
-它必須由已核准流程加密並傳送到獨立 object storage，成功核對 checksum 後再從
-production volume 移除。
+`/data/backups` 仍在同一個 production volume，不算離站備份。GCC owner 於
+2026-12-08 決定 MVP 暫不建立新離站備份。作業若建立暫存 SQLite 副本，須在私有
+access register 記錄用途與位置，核驗完成後由指定 operator 清理；不能把暫存檔
+當作長期備份。是否已有舊手動／還原副本仍待核對，不得假設為零。
 
 驗證任何已下載／還原的副本：
 
@@ -159,7 +160,8 @@ flyctl volumes destroy <RESTORE_VOLUME_ID> -a gcc-public-goods-bot --yes
 ## 離站備份評估
 
 Fly snapshot 仍依賴同一個 Fly account／平台，不能覆蓋 account lockout 或平台級事故。
-因此離站備份是下一層必要保護，但啟用前要完成以下決定：
+GCC owner 決定目前先維持 Fly snapshots，不建立新離站備份；這個缺口保留在
+`PRIV-001H` 的風險紀錄中。如日後改變決定，可比較以下選項：
 
 | 選項 | 優點 | 主要風險／條件 |
 |---|---|---|
@@ -167,8 +169,7 @@ Fly snapshot 仍依賴同一個 Fly account／平台，不能覆蓋 account lock
 | 由 operator 加密下載到受控儲存 | 最少自動化、容易先試行 | 依賴人工執行，容易漏做，不適合作長期每日方案 |
 | 只使用 Fly snapshots | 現時最簡單 | 不是離站，不能作唯一長期方案 |
 
-建議採用獨立 S3-compatible storage、每日一份、保留 14 個 daily 及 3 個 monthly；
-上傳前 client-side encryption，credential 只容許指定 bucket/prefix。正式啟用前由
+上表不是已批准的實作方案或保存承諾。若日後啟用離站備份，先由
 `PRIV-001H` 確認 backup 保留、刪除及存取政策，並由 GCC 指定 storage account owner；
 `PRIV-001G` 另向用戶清楚說明 live database 刪除與 backup expiry 的時間差。
 

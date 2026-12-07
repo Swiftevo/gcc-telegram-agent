@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-08：PRIV-001H 最小存取與副本核對
+
+- GCC owner 確認目前不能判定是否仍有手動／離站 SQLite 或還原副本，也不能判定管理員 Telegram chat 是否仍有舊申請通知；決定 MVP 暫不建立新離站備份。現有 Fly snapshots 的 14 日設定是既有文件紀錄，本次未能以 Fly 控制台核實當前設定與最新 snapshot；未將未知當作零。
+- GitHub repository API 唯讀核對：1 admin、3 write 協作者；main ruleset active、PR 與一項 status check 必要、沒有 bypass，但 required approving reviews 為 0。Actions 存在 repository 層級的 `FLY_API_TOKEN`，main deploy workflow 會使用它；沒有 `production` environment。因此 write 協作者有間接改動 production 部署的路徑，不能宣稱只有指定 operator 有有效存取。未輸出帳號清單或 secret value。
+- 補上社區 Bot MVP 的 logs review、provider／管理員 chat 邊界、暫存副本處理及離職／換人撤權步驟；備份 runbook 的個人帳號改為可更換的 `PRODUCTION_ACCESS_OPERATOR` 角色。這次只有文件變更，沒有修改任何實際平台權限、Bot、secret 或 production 資料。Fly 權限、現存副本與 chat 核對及 GitHub 間接部署路徑未解，`PRIV-001H` 保持 Next up。
+
 ## 2026-12-07：PRIV-001H production 資料存取負責人決定
 
 - GCC owner 指定目前由本人暫任 production 資料存取負責人；公開文件只使用可變更的角色鍵 `PRODUCTION_ACCESS_OPERATOR`，個人帳號與實際平台角色留在 GCC 私有 access register，日後換人更新該 register。公開 repo 只提供空白模板。

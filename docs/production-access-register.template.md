@@ -10,8 +10,11 @@ Keep the completed register in GCC-controlled private storage. Do not commit per
 | Effective date and GCC approver | |
 | Fly production app, logs, volume and snapshots: accounts and roles verified | |
 | GitHub repository and deployment: accounts and roles verified | |
+| GitHub Actions deployment secret scope and protected approval path verified | |
 | Manual backup location and authorised access verified | |
 | Administrator Telegram chat and other provider access verified | |
+| Fly snapshot setting and most recent completed snapshot verified | |
+| Known exceptions and follow-up owner | |
 | Last review, next review and removal record | |
 
 The assignment above is an owner decision, not evidence that other accounts have already been removed. Record actual access only after checking each platform. `PRIV-001H` remains open until the access and backup boundaries are verified.
