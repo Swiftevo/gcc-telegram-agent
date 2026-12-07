@@ -31,11 +31,16 @@ arrangement as exclusive effective access by one person.
   `/opsz` and the existing alert workflow provide the routine signal; no new
   long-term log export is introduced.
 - Fly scheduled snapshots are the current recovery copy. On 2026-12-08, the
-  production volume page showed daily snapshots and a recent completed entry
-  (2026-12-07 15:08 UTC). Its retention caption said 5 days, while the visible
-  list still included entries about 14 days old. Treat effective retention as
-  unresolved; check the current setting and actual usable restore points before
-  relying on a 14-day window.
+  production volume page said snapshots are taken daily and kept for 5 days;
+  the newest listed entry was dated 2026-12-07 15:08 UTC, while the list also
+  included entries about 14 days old. The page did not show per-snapshot status
+  or retention days. [Fly's snapshot documentation](https://docs.fly.io/volumes/snapshots/)
+  says retention changes apply only to new snapshots, so older entries can have
+  different retention; this volume's history was not verified. Plan for the
+  displayed 5 days, not a 14-day restore window. Before relying on a specific
+  snapshot, use a working Fly CLI to check its `created` status and retention,
+  or confirm with Fly support; a listed entry and its "How to use?" instruction
+  alone do not prove a successful restore.
   GCC owner decided on 2026-12-08 not to create new offsite backups for this MVP.
   Existing manual or restore copies have not yet been inventoried. Any temporary
   SQLite copy created for maintenance is tracked privately and cleared after
