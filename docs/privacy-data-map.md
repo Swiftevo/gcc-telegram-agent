@@ -57,6 +57,12 @@ production metadata 為證據。本次沒有讀取 production SQLite 內容、Te
 GCC 的正式 data owner、可存取 production 的人員名單、SMTP operator、backup owner 及
 資料要求聯絡人尚未有一份 canonical register；這是 `PRIV-001H` 的決定，不在本盤點假設。
 
+> 2026-12-07 後續決定：GCC owner 暫時擔任可變更角色 `PRODUCTION_ACCESS_OPERATOR`，
+> 作為 production 資料存取的唯一指定負責人。個人帳號與平台權限清單只放在 GCC 私有
+> access register，不寫入公開 repo；[空白模板](production-access-register.template.md)
+> 定義更新欄位。此決定尚未核實 Fly／GitHub／備份等平台是否只有該人可存取，亦不會
+> 因更新角色欄位而自動改變平台權限；核對與撤權仍屬 `PRIV-001H`。
+
 ## 系統資料流
 
 ```text
