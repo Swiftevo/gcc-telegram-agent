@@ -89,14 +89,21 @@ creation dates cannot identify its Fly token.
 2. The operator replaces the GitHub repository Actions secret `FLY_API_TOKEN`
    with the complete new token value. This does not require a Bot code change.
    Keep existing Fly tokens valid until the replacement has passed a deploy.
-3. On the next authorised `main` push, check that `Verify release` and `Deploy
-   app` both succeed, then check `/readyz` and a normal Bot reply. If deployment
-   fails, keep the running Machine and investigate the new token's scope before
-   any revocation; the old GitHub secret cannot be recovered from GitHub.
+3. On the next authorised `main` push or a rerun of its latest successful
+   workflow, check that `Verify release` and `Deploy app` both succeed, then
+   check `/readyz` and a normal Bot reply. If deployment fails, keep the
+   running Machine and investigate the new token's scope before any revocation;
+   the old GitHub secret cannot be recovered from GitHub.
 4. After a successful deployment, identify legacy tokens by their actual
    purpose and holder before revoking only those confirmed unnecessary. Record
    the result privately. The number or creation date of old tokens alone is
    not a revocation criterion.
+
+On 2026-12-09, the app-scoped token existed with a one-year expiry, the
+repository secret had been updated, and a same-commit workflow rerun completed
+`Verify release` and `Deploy app` successfully. `/readyz` returned HTTP 200,
+and GCC owner confirmed a normal private Bot reply. Existing personal tokens
+were not revoked. See the project log for the run and machine evidence.
 
 ## Q&A delivery fallback acceptance
 
