@@ -3,6 +3,13 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-09：PRIV-001H GitHub 部署權杖替換驗收
+
+- GCC operator 在 Fly 的 `gcc-public-goods-bot` app 建立專用 deploy token，並自行替換 GitHub repository Actions secret `FLY_API_TOKEN`；沒有向此 repo、PR 或對話提供 token value。Fly app Tokens 頁面顯示一筆新 token，有效期至 2027-12-08 18:42 UTC；GitHub secret metadata 顯示更新於 2026-12-08 18:43:51 UTC。到期續期由私有 access register 跟進。
+- 經 GCC owner 同意，重跑已合併的 `main` workflow [run 48132760496](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48132760496) 的同一 commit `5e9e44e`。第 2 次 attempt 的 `Verify release` 和 `Deploy app` 均成功；Fly 控制台顯示唯一 NRT Machine 已於 2026-12-08 20:01 UTC 更新至 release v126，狀態為 Started。
+- 重跑後公開 `/readyz` 回傳 HTTP 200，application、webhook、database、Telegram 初始化四項均為 true。這是部署及健康檢查證據；普通 Bot 問答的人工驗收仍待回覆。舊 Fly 個人 token 沒有撤銷，其用途仍未逐筆確認。
+- Fly volume 仍為附著於同一 Machine 的加密 1 GB volume；控制台顯示每日 snapshot、目前保留 5 日，最新可見建立於 2026-12-08 15:09 UTC。頁面仍不顯示逐筆狀態及可還原性，故只按 5 日規劃。手動／還原副本、管理員 Telegram chat 歷史通知及私有 access register 仍待核對；`PRIV-001H` 保持 P1。
+
 ## 2026-12-08：PRIV-001H Fly 快照唯讀複核
 
 - Fly production 控制台顯示 `gcc_agent_data` 為加密、已附著單一 NRT Machine 的 1 GB volume；快照頁寫每日建立、保留 5 日，最近列出的一筆時間為 2026-12-07 15:08 UTC，也列出約 14 日前的舊項目。`How to use?` 只顯示從所選 snapshot 建立新 volume 的指令，並沒有顯示該筆狀態或成功還原的證據。
