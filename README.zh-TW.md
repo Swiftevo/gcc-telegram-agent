@@ -220,3 +220,7 @@ GCC（Global Chinese Community of Universal Digital Commons）支持以未來方
 ## 授權
 
 本專案採用 [MIT License](LICENSE)。
+
+## AFFiNE 內部會議問答（可選）
+
+[組長會議問答](docs/affine-meeting-qa.md) 預設關閉。啟用後，只在指定內部群組明確 @ Bot 時讀取允許清單內的會議記錄，回覆附日期與來源；私聊不提供這些內部資料。詳見設定與資料流說明。
