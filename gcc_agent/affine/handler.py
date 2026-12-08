@@ -100,7 +100,7 @@ async def handle_affine_message(update, context, *, bot_username="", mentions_bo
         await reply_safely(message, notice(guard.lang, "missing"), parse_mode=None)
         return True
     history = current.get("history", []) if active else []
-    answer, _ = await call_ai(evidence_messages(query, selected, documents, guard.lang, history))
+    answer, _ = await call_ai(evidence_messages(query, selected, documents, guard.lang, history), guard.lang)
     answer = redact_access_links(answer)
     source_label = {"zh-TW": "來源", "zh-CN": "来源", "en": "Sources"}.get(guard.lang, "來源")
     sources = "\n".join(f"{meeting.title} ({meeting.meeting_date.isoformat()})\n{meeting.url}" for meeting in selected)

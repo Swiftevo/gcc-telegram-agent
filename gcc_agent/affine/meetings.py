@@ -146,9 +146,12 @@ def select_meetings(query: str, meetings: list[Meeting]) -> list[Meeting]:
     ordered = sorted(meetings, key=lambda meeting: meeting.meeting_date, reverse=True)
     if not ordered:
         return []
-    dates = re.findall(r"(20\d{2})[./年-]?(\d{2})[./月-]?(\d{2})日?", query)
+    dates = re.findall(r"(?<!\d)(20\d{2})[./年-]?(\d{1,2})[./月-]?(\d{1,2})日?(?!\d)", query)
     if dates:
-        requested = {f"{year}-{month}-{day}" for year, month, day in dates}
+        try:
+            requested = {date(int(year), int(month), int(day)).isoformat() for year, month, day in dates}
+        except ValueError:
+            return []
         selected = [meeting for meeting in ordered if meeting.meeting_date.isoformat() in requested]
         return selected if len(selected) == len(requested) else []
     short_dates = re.findall(r"(?<!\d)(\d{1,2})月(\d{1,2})日", query)
