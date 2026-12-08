@@ -96,6 +96,13 @@ def privacy_notice(lang: str) -> str:
     """Return the notice in a supported locale, falling back to Traditional Chinese."""
     language = lang if lang in PRIVACY_NOTICES else "zh-TW"
     notice = PRIVACY_NOTICES[language]
+    if getattr(settings, "affine_qa_enabled", False):
+        disclosure = {
+            "zh-TW": "AFFiNE 會議問答只供指定內部群組。Bot 會查核當前成員身分，讀取已授權會議文件，並將問題、所選文件節錄及最多 8 條會議問答訊息送至 OpenAI；回覆與來源會傳送至 Telegram 群組。這條會議問答流程不把問題、正文或回覆寫入 SQLite；會議對話只保存在記憶體，閒置 30 分鐘或重啟後清除。群組成員可保留或轉傳 Telegram 訊息。",
+            "zh-CN": "AFFiNE 会议问答仅供指定内部群组。Bot 会核对当前成员身份，读取已授权会议文件，并将问题、所选文件节录及最多 8 条会议问答消息发送至 OpenAI；回复与来源会发送至 Telegram 群组。这条会议问答流程不把问题、正文或回复写入 SQLite；会议对话仅保存在内存，闲置 30 分钟或重启后清除。群组成员可保留或转发 Telegram 消息。",
+            "en": "AFFiNE meeting Q&A is restricted to the designated internal group. The Bot checks current membership and sends the question, approved meeting excerpts and up to 8 recent meeting messages to OpenAI. Replies and source links go to the Telegram group. This meeting flow does not write questions, document bodies or replies to SQLite; conversation memory is cleared after 30 minutes of inactivity or a restart. Group members can retain or forward Telegram messages.",
+        }[language]
+        notice += "\n\n" + disclosure
     if settings.retention_cleanup_mode != "apply":
         return notice
     body, contact = notice.rsplit("\n\n", 1)

@@ -216,3 +216,7 @@ GCC (Global Chinese Community of Universal Digital Commons) supports people and 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+## Optional internal AFFiNE meeting Q&A
+
+[Team-lead meeting Q&A](docs/affine-meeting-qa.md) is disabled by default. When enabled, explicit Bot mentions in the designated internal group can query allowlisted meeting records with dates and source links. These internal documents are not available in private messages. See the configuration and data-flow guide before activation.
