@@ -101,9 +101,9 @@ creation dates cannot identify its Fly token.
 
 On 2026-12-09, the app-scoped token existed with a one-year expiry, the
 repository secret had been updated, and a same-commit workflow rerun completed
-`Verify release` and `Deploy app` successfully. `/readyz` returned HTTP 200;
-ordinary Bot Q&A remained to be checked. Existing personal tokens were not
-revoked. See the project log for the run and machine evidence.
+`Verify release` and `Deploy app` successfully. `/readyz` returned HTTP 200,
+and GCC owner confirmed a normal private Bot reply. Existing personal tokens
+were not revoked. See the project log for the run and machine evidence.
 
 ## Q&A delivery fallback acceptance
 
