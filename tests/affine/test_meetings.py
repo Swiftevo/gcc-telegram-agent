@@ -35,6 +35,9 @@ class SourceTests(unittest.TestCase):
     def test_requested_date_does_not_fall_back_to_unrelated_record(self):
         self.assertEqual(select_meetings("2026-12-08", [OLD, NEW]), [NEW])
         self.assertEqual(select_meetings("12月1日", [OLD, NEW]), [OLD])
+        self.assertEqual(select_meetings("2026年12月1日", [OLD, NEW]), [OLD])
+        self.assertEqual(select_meetings("2025年12月1日", [OLD, NEW]), [])
+        self.assertEqual(select_meetings("2026-02-31", [OLD, NEW]), [])
         self.assertEqual(select_meetings("20261209", [OLD, NEW]), [])
         self.assertEqual(select_meetings("20261201 和 20261209", [OLD, NEW]), [])
 
@@ -122,7 +125,7 @@ class GuardTests(unittest.IsolatedAsyncioTestCase):
             patch.object(handler, "settings", settings()),
             patch.object(handler, "run_group_qa_guard", AsyncMock(return_value=self.guard)),
             patch.object(handler, "read_meetings", AsyncMock(return_value=[NEW, OLD])),
-            patch.object(handler, "call_ai", AsyncMock(return_value=("會議摘要", 10))),
+            patch.object(handler, "call_ai", autospec=True, return_value=("會議摘要", 10)),
         ]
         for item in self.patches:
             item.start()
@@ -181,6 +184,10 @@ class GuardTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(NEW.url, answer)
         self.assertIn("仍未填寫", answer)
         self.context.bot.get_chat_member.assert_awaited_once_with(-100123, 7)
+
+    async def test_model_call_includes_the_response_language(self):
+        await self.ask()
+        self.assertEqual(handler.call_ai.await_args.args[1], "zh-TW")
 
     async def test_followup_stays_with_requested_date_and_never_crosses_user(self):
         await self.ask("組長會 20261208")
