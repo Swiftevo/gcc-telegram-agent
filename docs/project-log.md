@@ -9,6 +9,11 @@
 - 經 Fly SSH 唯讀列出 production `/data` 根目錄，只有 live `gcc_agent.db` 及非備份目錄，沒有 `/data/backups`。沒有開啟資料庫、列出用戶紀錄、建立／還原快照或修改設定。這不排除其他路徑、舊還原 volume、個人電腦或第三方服務上的副本。GCC owner 對舊離站副本與管理員 Telegram 舊申請通知仍只能表示「應該沒有」，故兩者保持未核實。
 - Fly app Tokens 頁仍顯示一筆新 app deploy token，到期 2027-12-08 18:42 UTC。個人 token 頁要求再次驗證帳戶，尚未進行逐筆用途核對；沒有撤銷 token。私有 access register 未完成，`PRIV-001H` 保持 P1。
 
+## 2026-12-09：PRIV-001H 舊 Fly token 類別核對
+
+- GCC owner 在 Fly 個人 token 頁完成重新驗證後，唯讀清單顯示 15 筆 legacy access token：6 筆標作 `flyctl`、8 筆 `UI (fly.io)`、1 筆 `Grafana (fly-metrics.net)`；多數名稱為 `n/a`。頁面只給建立時間和撤銷按鈕，沒有逐筆用途或最後使用時間，不能據此判斷哪筆仍被使用。
+- 新版 Account Tokens 頁另列現行 app deploy token，以及一筆已過顯示到期時間的 `Flynthetics read-only token`。已驗收的 GitHub CI 部署使用新 app deploy token；這不證明 15 筆 legacy token 均無其他用途。本次沒有開啟 token value 或按撤銷。舊 token 的用途／必要撤銷及私有 access register 仍待 owner 核對，`PRIV-001H` 未完成。
+
 ## 2026-12-09：PRIV-001H GitHub 部署權杖替換驗收
 
 - GCC operator 在 Fly 的 `gcc-public-goods-bot` app 建立專用 deploy token，並自行替換 GitHub repository Actions secret `FLY_API_TOKEN`；沒有向此 repo、PR 或對話提供 token value。Fly app Tokens 頁面顯示一筆新 token，有效期至 2027-12-08 18:42 UTC；GitHub secret metadata 顯示更新於 2026-12-08 18:43:51 UTC。到期續期由私有 access register 跟進。
