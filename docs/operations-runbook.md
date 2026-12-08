@@ -12,7 +12,9 @@ Keep the named holder and actual platform accounts in a private register based o
 [`production-access-register.template.md`](production-access-register.template.md),
 not in this public repository. Changing this role assignment does not change Fly,
 GitHub, backup or Telegram permissions: review and update each platform separately.
-The actual account inventory and backup boundaries remain part of `PRIV-001H`.
+The verified access and backup baseline is recorded in a GCC-controlled local
+private register excluded from Git. Review the 15 legacy personal tokens under
+`FLY-TOKEN-001`; the MVP inventory does not prove they are unused.
 The operator owns routine direct data inspection, backup and restore. GCC also
 authorises the current GitHub write collaborators as co-deployment maintainers;
 they can indirectly affect production through the main deployment workflow.
@@ -44,9 +46,11 @@ arrangement as exclusive effective access by one person.
   verification under [`sqlite-backup-restore.md`](sqlite-backup-restore.md).
 - Telegram carries updates and replies; OpenAI receives the current question and
   up to 20 recent messages only on the AI path. SMTP verification is disabled.
-  The administrator chat receives generic operations alerts; whether it still
-  holds old application notifications remains unverified. Bot SQLite cleanup
-  does not delete Telegram, OpenAI or Fly provider copies.
+  The administrator chat is a one-to-one conversation between the GCC owner
+  and Bot. On 2026-12-09 the owner searched it for old application notices and
+  found none; this does not prove there were never historical or other-chat
+  copies. Bot SQLite cleanup does not delete Telegram, OpenAI or Fly provider
+  copies.
 - When this role changes, first record the new holder and effective date in the
   private register. Remove the former holder's direct Fly, backup and Telegram
   data access; separately decide whether their GitHub co-deployment role remains

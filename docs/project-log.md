@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-09：PRIV-001H 社區 Bot MVP 收尾決定
+
+- GCC owner 指定管理員告警聊天是與 Bot 的一對一私訊，並確認搜尋未找到舊申請通知。owner 決定 15 筆舊 Fly 個人 token 暫時保留，逐筆用途與撤銷安排轉至 `FLY-TOKEN-001`；不建立新離站備份。這是已記錄的 MVP 風險接受，不代表舊 token 無效或歷史副本絕不存在。
+- 已把實際 Fly、GitHub 部署人員、快照、token 類別及副本核查結果填入本機 `internal/private/production-access-register.md`，並以 `.gitignore` 排除整個 `internal/private/`。名冊不存 credential 值；`git check-ignore` 已驗證排除生效。公開 repo 僅記彙總結果與空白模板。
+- 據此將 `PRIV-001H` 按普通社區 Bot MVP 範圍移至 Done；保留 Fly 控制台 5 日文字與 CLI 14 日 metadata 的差異，任何實際還原前須重查選定快照。未曾撤銷舊 token、修改 Fly 權限或讀取用戶內容。
+
 ## 2026-12-09：PRIV-001H 快照狀態與 volume 副本核對
 
 - Fly 控制台的 `gcc_agent_data` 頁仍寫「每日快照、保留 5 日」。已掃描的 Fly CLI 唯讀 `volumes show` 則顯示 `Scheduled snapshots: true`、`Snapshot retention: 14`；`volumes snapshots list` 列出的 14 筆快照均為 `created`，逐筆 `RETENTION DAYS` 皆為 14，包括最近一筆。以 CLI 的 volume 與逐筆 metadata 記錄目前設定，同時保留控制台文字不一致的事實；這不等於已逐筆實測還原。既有隔離還原演練見 `DATA-001`。
