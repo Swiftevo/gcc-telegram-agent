@@ -70,9 +70,33 @@ The repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
 Fly's production organization Team page showed one Admin member and no other
 members. The organization Tokens page and app Deploy Tokens page showed no
 tokens in those categories, while the legacy personal access token page listed
-11 entries. Their current use and any relationship to the GitHub Actions secret
-were not established. Do not revoke an unidentified token or claim that the
-Fly Team page alone proves exclusive effective access.
+15 entries on 2026-12-08. Their current use and any relationship to the GitHub
+Actions secret were not established. Do not revoke an unidentified token or
+claim that the Fly Team page alone proves exclusive effective access.
+
+### Replace the GitHub deployment token
+
+The existing `main` workflow reads the repository Actions secret `FLY_API_TOKEN`
+only for `flyctl deploy --remote-only`, after `Verify release` passes. Fly
+[recommends an app-scoped deploy token](https://docs.fly.io/security/tokens/#app-scoped-tokens)
+for this CI/CD use. The current secret's value cannot be read back, so token
+creation dates cannot identify its Fly token.
+
+1. The GCC production operator creates a named deploy token under the Fly app
+   `gcc-public-goods-bot` → Tokens, with an explicit expiry, and records its
+   owner and renewal date in the private register. Do not put the token value
+   in a chat, issue, PR, terminal log or this repository.
+2. The operator replaces the GitHub repository Actions secret `FLY_API_TOKEN`
+   with the complete new token value. This does not require a Bot code change.
+   Keep existing Fly tokens valid until the replacement has passed a deploy.
+3. On the next authorised `main` push, check that `Verify release` and `Deploy
+   app` both succeed, then check `/readyz` and a normal Bot reply. If deployment
+   fails, keep the running Machine and investigate the new token's scope before
+   any revocation; the old GitHub secret cannot be recovered from GitHub.
+4. After a successful deployment, identify legacy tokens by their actual
+   purpose and holder before revoking only those confirmed unnecessary. Record
+   the result privately. The number or creation date of old tokens alone is
+   not a revocation criterion.
 
 ## Q&A delivery fallback acceptance
 

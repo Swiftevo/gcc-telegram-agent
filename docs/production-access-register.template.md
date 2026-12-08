@@ -13,6 +13,7 @@ Keep the completed register in GCC-controlled private storage. Do not commit per
 | Fly legacy personal tokens: purpose, holder, last use and required revocation checked | |
 | GitHub repository and deployment: accounts and roles verified | |
 | GitHub Actions deployment secret scope and protected approval path verified | |
+| Fly app deploy token owner, scope, expiry and renewal date | |
 | Manual backup location and authorised access verified | |
 | Administrator Telegram chat and other provider access verified | |
 | Fly snapshot setting, effective retention and most recent usable snapshot verified | |
