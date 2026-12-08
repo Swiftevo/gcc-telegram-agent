@@ -1,7 +1,13 @@
 # Dockerfile — GCC Telegram Agent
 # 使用 slim 版本減少 image 大小
 
-FROM python:3.12-slim
+FROM node:22-bookworm-slim AS affine_node
+FROM python:3.12-slim-bookworm
+
+# The private AFFiNE bridge is provisioned separately on the persistent volume.
+COPY --from=affine_node /usr/local/bin/node /usr/local/bin/node
+COPY --from=affine_node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
 # 設定工作目錄
 WORKDIR /app

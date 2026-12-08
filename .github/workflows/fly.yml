@@ -24,11 +24,15 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: pip install -r requirements.txt
       - run: python -m compileall -q gcc_agent main.py
       - run: python -m gcc_agent.knowledge.validate_cases
       - run: python -m gcc_agent.knowledge.validate_history
       - run: python -m tests
+      - run: node --test integrations/affine/format.test.mjs
 
   deploy:
     name: Deploy app

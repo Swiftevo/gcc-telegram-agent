@@ -38,6 +38,8 @@ from gcc_agent.ops.runtime import (
 )
 from gcc_agent.privacy import is_privacy_request, privacy_notice
 from gcc_agent.qa.handler import handle_general
+from gcc_agent.affine.handler import handle_affine_message
+from gcc_agent.affine.meetings import validate_configuration as validate_affine_configuration
 from gcc_agent.access.guard import (
     PRIVATE_GROUP_QA_REASON,
     detect_language,
@@ -144,6 +146,8 @@ async def should_handle_group_message(update: Update, context) -> bool:
 async def handle_message(update: Update, context) -> None:
     if update.message is None:
         return
+    if await handle_affine_message(update, context, text=update.message.text or ""):
+        return
     guard = await run_guard(update, context)
     if not guard.passed:
         return
@@ -177,6 +181,15 @@ async def handle_admin_command(update: Update, context) -> None:
 
 
 async def handle_group_message(update: Update, context) -> None:
+    if getattr(settings, "affine_qa_enabled", False) and update.message is not None:
+        bot_username = await get_bot_username(context)
+        raw_text = update.message.text or ""
+        if await handle_affine_message(
+            update, context, bot_username=bot_username,
+            mentions_bot=message_mentions_bot(raw_text, bot_username),
+            text=remove_bot_mentions(raw_text, bot_username),
+        ):
+            return
     if not await should_handle_group_message(update, context):
         return
 
@@ -302,6 +315,7 @@ async def post_init(application: Application) -> None:
 def build_application() -> Application:
     if not settings.bot_token:
         raise ValueError("BOT_TOKEN is not configured")
+    validate_affine_configuration(settings)
     app = (
         Application.builder()
         .token(settings.bot_token)

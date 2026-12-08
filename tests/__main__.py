@@ -15,6 +15,7 @@ LEGACY_EXECUTABLE_SUITES = {
     Path("tests/qa/test_qa.py"),
 }
 REQUIRED_TEST_SUITES = LEGACY_EXECUTABLE_SUITES | {
+    Path("tests/affine/test_meetings.py"),
     Path("tests/access/test_identity.py"),
     Path("tests/access/test_email_shelved.py"),
     Path("tests/access/test_private_group_member.py"),

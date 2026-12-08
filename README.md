@@ -4,6 +4,8 @@
 
 # GCC Telegram AI 助手
 
+可选的 [AFFiNE 内部组长会议问答](docs/affine-meeting-qa.md) 默认关闭；启用后仅在指定内部群组明确 mention Bot，读取已授权会议文件并附上日期和来源。私聊不提供这些内部资料。
+
 面向公共物品的 Telegram AI 助手：回答问题，并引导申请者使用 GCC 官网表格。
 
 [![Telegram](https://img.shields.io/badge/Telegram-@GCCpublicgoods__bot-2CA5E0?logo=telegram&logoColor=white)](https://t.me/GCCpublicgoods_bot)
