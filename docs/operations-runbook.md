@@ -65,11 +65,12 @@ The repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
 `RELEASE-001`.
 
 Fly's production organization Team page showed one Admin member and no other
-members. The organization Tokens page and app Deploy Tokens page showed no
-tokens in those categories, while the legacy personal access token page listed
-15 entries on 2026-12-08. Their current use and any relationship to the GitHub
-Actions secret were not established. Do not revoke an unidentified token or
-claim that the Fly Team page alone proves exclusive effective access.
+members. On 2026-12-09, the app Tokens page showed one app-scoped deploy token
+used by the verified GitHub deployment. The legacy personal access token page
+listed 15 entries: six marked `flyctl`, eight marked `UI (fly.io)`, and one
+marked `Grafana (fly-metrics.net)`. It did not show their purposes or last use.
+Do not revoke an unidentified token or claim that the Fly Team page alone
+proves exclusive effective access.
 
 ### Replace the GitHub deployment token
 
