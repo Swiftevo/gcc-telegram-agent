@@ -51,7 +51,6 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 
 | 次序 | ID | 優先級 | 工作 | 完成定義／出口條件 | 依賴 |
 |---:|---|---|---|---|---|
-| 8 | RELEASE-001 | P1 | **鎖定 release workflow 與部署工具供應鏈** | 所有 GitHub Actions 固定到已核實的完整 commit SHA；移除 `setup-flyctl@master` 並固定 Fly deployment tooling；建立由 PR／完整 gate 審核的定期更新政策；main test／deploy 可追溯至同一 commit，production image SHA 相符 | TEST-001、OPS-001 |
 | 8a | COHORT4-FACT-001 | P1 | **修正已核准 Cohort 4 公告與 Bot 舊四類的衝突** | round-scoped OPS／申請截止／五項選拔因素／計劃時間表／推薦條件有直接來源及日期防線；舊網站類別不再冒充本輪方向；merge 後 private／group E2E；未核對的歷史總額及實際撥款不入回答 | content owner 2026-10-22 決定；QA-FACT-001；I18N 後續獨立處理 |
 | 8c | QA-LIMIT-001 | P1 | **避免被忽略的群組訊息扣除問答配額** | 指定群組內只有 `@Bot` 而無問題時可提示補問題；被忽略的群組 `/command` 不回覆問答，兩者均不扣每日 20 條配額；真正問答仍先檢查封鎖及配額，私訊與群組共用限額不變；以計數斷言及真實群組驗收 | `gcc_agent/telegram/app.py` 群組處理次序；現有 group QA guard |
 | 10 | REPO-HISTORY-001 | P1 | **處理公開 Git history 可能仍保留的已移除存取資料** | 在不重新輸出 credential 原值的前提下，核實相關歷史 commit／path 及來源存取是否仍有效；如仍有效，先由來源 owner 撤銷或輪替；盤點 forks、clones、GitHub cache 及 collaborator 影響，記錄殘餘風險；另行治理決定是否需要 history rewrite，只有取得明確批准、備份及協作重置方案後才可 force-push／要求重新 clone | PGDATA-002；PRIV-001H；REPO-GOV-001；來源 owner |
@@ -82,6 +81,7 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 
 | 日期 | ID | 原優先級 | 完成內容 | 證據 |
 |---|---|---|---|---|
+| 2026-12-10 | RELEASE-001 | P1 | 五個 GitHub workflow 的外部 Action 均固定至已核實的完整 SHA；Fly setup Action 移除 `@master`，PR 與部署均固定 `flyctl 0.5.14` 並檢查版本；兩個 job 驗證 checkout 等於 `GITHUB_SHA`。更新與 rollback 流程見 operations runbook；實際 image rollback 演練仍是 `RELEASE-DRILL-001` | PR #97／merge `ccd3ee2`；main [Actions run 48397359353](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48397359353) 的完整 Verify release 與 Deploy app 成功；Fly `image show --json` 唯讀查得 Machine `7813de2bdd3638` 的 `GH_SHA=ccd3ee2971952750f8e94b7d340926d277e543e6` 與 main commit 相符、digest `sha256:e333bfda9f876df652cca8f6e4d0ed4517462a1e9a37afb1e9bc019b24b66398`；`/healthz`、`/readyz`、`/opsz` 均 200。未改 SQLite、token 或 volume |
 | 2026-12-09 | PRIV-001H | P1 | 完成社區 Bot MVP 的 production 存取與副本邊界：指定可換人的直接操作角色、三名共同部署人員與 Fly Team 權限；新 app deploy token 已經 CI／Bot 驗收。Fly CLI 查得每日快照啟用、現行及逐筆保留 14 日，14 筆均 `created`，既有隔離還原演練已通過；控制台仍顯示 5 日，還原前須重查。Fly `/data`、本機常用目錄及已連接 Drive 搜尋未見手動副本，其他位置保持未知；owner 在一對一管理員聊天搜尋未見舊申請通知。本機私有 access register 已建立並由 Git 忽略。owner 決定暫不新增離站備份，15 筆舊 token 暫保留並轉 `FLY-TOKEN-001` 逐筆核對 | PR #95 已 merge；本後續 PR 補齊 CLI／清冊證據。`git check-ignore` 確認私有名冊不入 Git；沒有讀 token 值、資料庫 row 或聊天內容，亦沒有撤銷 token／更動 production 設定；未覆蓋的舊副本與個人 token 權限列為已知殘餘風險 |
 | 2026-12-07 | ADMIN-CMD-001 | P1 | `/status`、`/update_values` 改由獨立私訊管理權限檢查處理，不再查群組資格或消耗每日問答配額；封鎖帳號仍拒絕。新增可選的 `ADMIN_COMMAND_USER_IDS` 設定，額外管理員只獲這兩個命令，不取得身份／封鎖操作權；正式環境沒有新增管理員 ID | PR #85／merge `fbcb62f`；本地及 main 完整 32 個測試檔、Actions `47717999272` Verify release／Fly Deploy 成功；GCC owner 真實私訊確認原管理員 `/status`、`/update_values` 正常，普通測試帳號 `/status` 被拒；驗收後 `/healthz`、`/readyz`、`/opsz` 均 200。新增／移除管理員與配額已滿由自動測試覆蓋，沒有在正式環境增列管理員或耗盡配額 |
 | 2026-12-04 | DONATION-DATA-001 | P1 | 接入 2026 官網捐贈展示數據，與 2023–2025 報告分開引用；總額、分類、地區及付款證據界線由固定答案控制。分類及群組當前資料路由有自動測試；真實私訊總額／地區／歷史與群組歷史 mention 均通過 | PR #80／merge `28a41db`；main Actions `47163084306` 測試及 Fly deploy 成功；三個健康端點 200；owner 真實 Telegram 文字驗收見 project log，未上傳截圖 |
