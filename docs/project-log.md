@@ -3,6 +3,11 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-10：RELEASE-001 main 部署與 image 追溯驗收
+
+- PR #97 已合併為 `ccd3ee2971952750f8e94b7d340926d277e543e6`；[main Actions run 48397359353](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48397359353) 的完整驗證及 Fly 部署均成功。固定版本的 Action 與 `flyctl 0.5.14` 在 PR 和 main 均通過；PR event 沒有部署。
+- 部署後唯讀 `flyctl image show -a gcc-public-goods-bot --json` 顯示 Machine `7813de2bdd3638` 的 `GH_SHA` 等於合併 commit，image digest 為 `sha256:e333bfda9f876df652cca8f6e4d0ed4517462a1e9a37afb1e9bc019b24b66398`；三個公開健康端點 `/healthz`、`/readyz`、`/opsz` 均回傳 200。已滿足 `RELEASE-001` 的 MVP 出口條件；實際 rollback／roll-forward 演練留在獨立的 `RELEASE-DRILL-001`。
+
 ## 2026-12-10：RELEASE-001 MVP 版本固定（待 main 驗收）
 
 - 逐一核實五個 workflow 的外部 Action tag／branch 所指向的完整 commit SHA，並改用 SHA；Fly setup Action 固定在本次審視的 `master` commit，CLI 在 PR 與 main 兩個 job 均指定 `0.5.14`。PR gate 會先驗證工具安裝與版本，main deploy 仍須等相同 gate 通過。
