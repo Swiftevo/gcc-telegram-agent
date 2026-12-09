@@ -156,6 +156,70 @@ class GroupMentionTests(unittest.IsolatedAsyncioTestCase):
         update.message.reply_text.assert_awaited_once()
         self.assertIn("問題", update.message.reply_text.await_args.args[0])
 
+    async def test_empty_mention_and_ignored_command_do_not_consume_quota(self):
+        empty = make_update(-100123, "@GCCpublicgoods_bot   ")
+        command = make_update(-100123, "@GCCpublicgoods_bot /email person@example.com")
+        user = SimpleNamespace(user_id=123, detected_lang="zh-TW", is_blocked=False)
+        with (
+            patch("gcc_agent.telegram.app.settings", group_settings()),
+            patch(
+                "gcc_agent.access.guard.users.get_or_create_user",
+                new=AsyncMock(return_value=(user, False)),
+            ),
+            patch(
+                "gcc_agent.access.guard.users.try_increment_daily_count",
+                new_callable=AsyncMock,
+            ) as increment,
+            patch("gcc_agent.telegram.app.handle_general", new_callable=AsyncMock) as qa,
+        ):
+            await handle_group_message(empty, make_context())
+            await handle_group_message(command, make_context())
+
+        increment.assert_not_awaited()
+        qa.assert_not_awaited()
+        empty.message.reply_text.assert_awaited_once()
+        self.assertIn("問題", empty.message.reply_text.await_args.args[0])
+        command.message.reply_text.assert_not_awaited()
+
+    async def test_empty_mention_keeps_blocked_group_user_silent(self):
+        update = make_update(-100123, "@GCCpublicgoods_bot")
+        user = SimpleNamespace(user_id=123, detected_lang="zh-TW", is_blocked=True)
+        with (
+            patch("gcc_agent.telegram.app.settings", group_settings()),
+            patch(
+                "gcc_agent.access.guard.users.get_or_create_user",
+                new=AsyncMock(return_value=(user, False)),
+            ),
+            patch(
+                "gcc_agent.access.guard.users.try_increment_daily_count",
+                new_callable=AsyncMock,
+            ) as increment,
+        ):
+            await handle_group_message(update, make_context())
+
+        increment.assert_not_awaited()
+        update.message.reply_text.assert_not_awaited()
+
+    async def test_real_group_question_still_consumes_one_quota(self):
+        update = make_update(-100123, "@GCCpublicgoods_bot GCC 是甚麼？")
+        user = SimpleNamespace(user_id=123, detected_lang="zh-TW", is_blocked=False)
+        with (
+            patch("gcc_agent.telegram.app.settings", group_settings()),
+            patch(
+                "gcc_agent.access.guard.users.get_or_create_user",
+                new=AsyncMock(return_value=(user, False)),
+            ),
+            patch(
+                "gcc_agent.access.guard.users.try_increment_daily_count",
+                new=AsyncMock(return_value=True),
+            ) as increment,
+            patch("gcc_agent.telegram.app.handle_general", new_callable=AsyncMock) as qa,
+        ):
+            await handle_group_message(update, make_context())
+
+        increment.assert_awaited_once_with(123, 20)
+        qa.assert_awaited_once()
+
     async def test_group_command_is_not_routed_to_qa(self):
         update = make_update(-100123, "@GCCpublicgoods_bot /email person@example.com")
         guard = GuardResult(
