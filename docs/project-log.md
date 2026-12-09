@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-10：RELEASE-001 MVP 版本固定（待 main 驗收）
+
+- 逐一核實五個 workflow 的外部 Action tag／branch 所指向的完整 commit SHA，並改用 SHA；Fly setup Action 固定在本次審視的 `master` commit，CLI 在 PR 與 main 兩個 job 均指定 `0.5.14`。PR gate 會先驗證工具安裝與版本，main deploy 仍須等相同 gate 通過。
+- 以唯讀 `flyctl image show --json` 查得變更前 production Machine 的 `GH_SHA=cdf843bc038504b0f3de4e4a0fbbd7e9dd1b9206`，與 PR #96 的 main merge commit 相符；此為現行追溯基準，不代表本次 workflow 變更已部署。合併後仍需比對新 main run 與 image label／digest，才可關閉 `RELEASE-001`。
+- 本次不變更 Bot 程式、SQLite、secret、Fly volume 或 rollback 機制。Action／CLI 更新走一般 PR 與完整驗證；如部署後有問題，按 operations runbook 用上一個已核實 image 還原。
+
 ## 2026-12-09：PRIV-001H 社區 Bot MVP 收尾決定
 
 - GCC owner 指定管理員告警聊天是與 Bot 的一對一私訊，並確認搜尋未找到舊申請通知。owner 決定 15 筆舊 Fly 個人 token 暫時保留，逐筆用途與撤銷安排轉至 `FLY-TOKEN-001`；不建立新離站備份。這是已記錄的 MVP 風險接受，不代表舊 token 無效或歷史副本絕不存在。
