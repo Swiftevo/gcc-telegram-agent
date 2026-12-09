@@ -167,8 +167,10 @@ async def run_guard(
 async def run_group_qa_guard(
     update: Update,
     context: ContextTypes.DEFAULT_TYPE,
+    *,
+    consume_quota: bool = True,
 ) -> GuardResult:
-    """Allow scoped group Q&A without granting account-level member access."""
+    """Allow scoped group Q&A; a mention-only prompt does not consume quota."""
     del context
     tg_user = update.effective_user
     if tg_user is None or update.message is None:
@@ -182,7 +184,7 @@ async def run_group_qa_guard(
     if user.is_blocked:
         logger.info("blocked group Q&A user_id=%s", user.user_id)
         return GuardResult(False, user, lang, "blocked")
-    if not await users.try_increment_daily_count(user.user_id, DAILY_LIMIT):
+    if consume_quota and not await users.try_increment_daily_count(user.user_id, DAILY_LIMIT):
         await update.message.reply_text(message(lang, "rate_limited"))
         return GuardResult(False, user, lang, "rate_limited")
     return GuardResult(True, user, lang, "group_qa")

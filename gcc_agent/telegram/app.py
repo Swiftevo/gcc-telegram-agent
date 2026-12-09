@@ -199,15 +199,18 @@ async def handle_group_message(update: Update, context) -> None:
         await update.message.reply_text(privacy_notice(detect_language(update)))
         return
 
-    guard = await run_group_qa_guard(update, context)
-    if not guard.passed:
+    if user_text.startswith("/"):
+        logger.info("group command ignored")
         return
-
     if not user_text:
+        guard = await run_group_qa_guard(update, context, consume_quota=False)
+        if not guard.passed:
+            return
         await update.message.reply_text(group_question_required(guard.lang))
         return
-    if user_text.startswith("/"):
-        logger.info("group command ignored user_id=%s", guard.user.user_id)
+
+    guard = await run_group_qa_guard(update, context)
+    if not guard.passed:
         return
 
     raw_thread_id = getattr(update.message, "message_thread_id", 0)
