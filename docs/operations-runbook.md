@@ -107,6 +107,35 @@ repository secret had been updated, and a same-commit workflow rerun completed
 and GCC owner confirmed a normal private Bot reply. Existing personal tokens
 were not revoked. See the project log for the run and machine evidence.
 
+## Release tool pins (`RELEASE-001`)
+
+All external GitHub Actions in `.github/workflows/` use full commit SHAs, with
+the reviewed tag or date in a comment. The Fly setup Action is pinned to the
+reviewed commit that was previously reached through `master`, and both the PR
+verification job and the production deploy job request `flyctl 0.5.14`.
+The PR job checks that this CLI installs and reports the expected version; it
+does not use the production token or deploy. Both jobs check that the checked-out
+commit equals `GITHUB_SHA`. Only a successful `main` push runs `Deploy app`.
+
+To update a pin, verify the upstream release or commit and its full SHA, review
+its change notes and runtime requirements, and submit a PR through the normal
+`Verify release` gate. Update the Fly CLI version in both jobs together. Do not
+switch a production Action back to a moving branch or major-version tag. If the
+new setup fails before deploy, revert its pin in a new tested PR. If a deploy
+succeeds but the Bot fails, follow the image rollback procedure below.
+
+After a successful `main` deployment, compare that run's `GITHUB_SHA` with the
+`GH_SHA` label for the current Machine, and record the image digest or tag and
+Machine ID without user data:
+
+```powershell
+flyctl image show -a gcc-public-goods-bot --json
+```
+
+Fly image labels are release metadata, not a claim that every base image or pip
+dependency is pinned. If the label is absent or mismatched, keep `RELEASE-001`
+open and investigate before claiming release traceability.
+
 ## Q&A delivery fallback acceptance
 
 Short Q&A replies keep their existing formatting. If Telegram explicitly rejects
@@ -293,6 +322,7 @@ flyctl status -a gcc-public-goods-bot
 flyctl checks list -a gcc-public-goods-bot
 flyctl logs -a gcc-public-goods-bot --no-tail
 flyctl releases -a gcc-public-goods-bot --image
+flyctl image show -a gcc-public-goods-bot --json
 ```
 
 Then check:
