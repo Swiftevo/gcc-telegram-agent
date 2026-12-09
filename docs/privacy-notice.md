@@ -18,10 +18,13 @@ implementation decisions remain separated as follows:
 - conversation and session retention: `PRIV-001C`;
 - identity and email lifecycle: `PRIV-001D`;
 - legacy application and scoring records: `PRIV-001E` closed after a zero-count
-  live SQLite check; backup and administrator Telegram copies remain in `PRIV-001H`;
+  live SQLite check; backup and administrator Telegram copies were reviewed under
+  `PRIV-001H` to the documented MVP scope;
 - automated cleanup: `PRIV-001F`;
 - access, export, and deletion requests: `PRIV-001G`;
-- provider, backup, log, and production-access governance: `PRIV-001H`.
+- provider, backup, log, and production-access governance: `PRIV-001H` MVP
+  inventory completed on 2026-12-09; legacy Fly token disposition continues as
+  `FLY-TOKEN-001`.
 
 `PRIV-001F` adds a mode-aware retention paragraph only when
 `RETENTION_CLEANUP_MODE=apply`: live Q&A sessions are routinely cleared after
@@ -80,7 +83,8 @@ All three versions disclose the same current facts:
 The GCC bot operator owns technical accuracy and publication of this notice; the
 current operations runbooks identify `Swiftevo` as that operator. This operational
 role is not a claim that the operator is GCC's legal data controller or a formally
-appointed privacy contact. Those governance roles remain for `PRIV-001H`.
+appointed privacy contact. Any formal legal roles require a separate GCC decision;
+the `PRIV-001H` MVP access register does not assign them.
 
 The notice must be reviewed whenever a change affects collected fields, persistence,
 model context, providers, application notifications, the contact URL, or any

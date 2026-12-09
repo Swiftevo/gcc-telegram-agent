@@ -12,7 +12,9 @@ Keep the named holder and actual platform accounts in a private register based o
 [`production-access-register.template.md`](production-access-register.template.md),
 not in this public repository. Changing this role assignment does not change Fly,
 GitHub, backup or Telegram permissions: review and update each platform separately.
-The actual account inventory and backup boundaries remain part of `PRIV-001H`.
+The verified access and backup baseline is recorded in a GCC-controlled local
+private register excluded from Git. Review the 15 legacy personal tokens under
+`FLY-TOKEN-001`; the MVP inventory does not prove they are unused.
 The operator owns routine direct data inspection, backup and restore. GCC also
 authorises the current GitHub write collaborators as co-deployment maintainers;
 they can indirectly affect production through the main deployment workflow.
@@ -30,26 +32,25 @@ arrangement as exclusive effective access by one person.
   rows or provider credentials into GitHub issues or the public project log.
   `/opsz` and the existing alert workflow provide the routine signal; no new
   long-term log export is introduced.
-- Fly scheduled snapshots are the current recovery copy. On 2026-12-08, the
-  production volume page said snapshots are taken daily and kept for 5 days;
-  the newest listed entry was dated 2026-12-07 15:08 UTC, while the list also
-  included entries about 14 days old. The page did not show per-snapshot status
-  or retention days. [Fly's snapshot documentation](https://docs.fly.io/volumes/snapshots/)
-  says retention changes apply only to new snapshots, so older entries can have
-  different retention; this volume's history was not verified. Plan for the
-  displayed 5 days, not a 14-day restore window. Before relying on a specific
-  snapshot, use a working Fly CLI to check its `created` status and retention,
-  or confirm with Fly support; a listed entry and its "How to use?" instruction
-  alone do not prove a successful restore.
+- Fly scheduled snapshots are the current recovery copy. On 2026-12-09, a
+  read-only Fly CLI check showed `Scheduled snapshots: true` and volume snapshot
+  retention of 14 days. All 14 listed snapshots had `created` status and
+  per-snapshot retention of 14 days. The dashboard still said 5 days; use CLI
+  metadata for the current setting and recheck before a restore. `created`
+  metadata is not a per-snapshot restore test; the earlier isolated restore
+  drill is recorded under `DATA-001`.
   GCC owner decided on 2026-12-08 not to create new offsite backups for this MVP.
-  Existing manual or restore copies have not yet been inventoried. Any temporary
+  The production `/data` root had no manual backup directory on 2026-12-09.
+  Existing offsite or restore copies have not yet been inventoried. Any temporary
   SQLite copy created for maintenance is tracked privately and cleared after
   verification under [`sqlite-backup-restore.md`](sqlite-backup-restore.md).
 - Telegram carries updates and replies; OpenAI receives the current question and
   up to 20 recent messages only on the AI path. SMTP verification is disabled.
-  The administrator chat receives generic operations alerts; whether it still
-  holds old application notifications remains unverified. Bot SQLite cleanup
-  does not delete Telegram, OpenAI or Fly provider copies.
+  The administrator chat is a one-to-one conversation between the GCC owner
+  and Bot. On 2026-12-09 the owner searched it for old application notices and
+  found none; this does not prove there were never historical or other-chat
+  copies. Bot SQLite cleanup does not delete Telegram, OpenAI or Fly provider
+  copies.
 - When this role changes, first record the new holder and effective date in the
   private register. Remove the former holder's direct Fly, backup and Telegram
   data access; separately decide whether their GitHub co-deployment role remains
@@ -68,11 +69,12 @@ The repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
 `RELEASE-001`.
 
 Fly's production organization Team page showed one Admin member and no other
-members. The organization Tokens page and app Deploy Tokens page showed no
-tokens in those categories, while the legacy personal access token page listed
-15 entries on 2026-12-08. Their current use and any relationship to the GitHub
-Actions secret were not established. Do not revoke an unidentified token or
-claim that the Fly Team page alone proves exclusive effective access.
+members. On 2026-12-09, the app Tokens page showed one app-scoped deploy token
+used by the verified GitHub deployment. The legacy personal access token page
+listed 15 entries: six marked `flyctl`, eight marked `UI (fly.io)`, and one
+marked `Grafana (fly-metrics.net)`. It did not show their purposes or last use.
+Do not revoke an unidentified token or claim that the Fly Team page alone
+proves exclusive effective access.
 
 ### Replace the GitHub deployment token
 

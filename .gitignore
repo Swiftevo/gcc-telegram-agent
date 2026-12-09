@@ -27,3 +27,6 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# 本機 production 存取名冊；不納入公開 repository
+internal/private/

@@ -13,7 +13,7 @@ Telegram token 或其他 Fly secrets 不屬於 SQLite 還原；它們需要另�
 | Owner | `PRODUCTION_ACCESS_OPERATOR`；實際負責人在 GCC 私有 access register 更新，公開 repo 不記帳號 |
 | RPO | 最多 24 小時；任何 DB migration 前另做 on-demand snapshot |
 | RTO | 事故確認後 2 小時內恢復；這是演練後的操作目標，不是平台 SLA |
-| Fly snapshot retention | 2026-12-08 控制台顯示目前 5 日；較舊 snapshot 可能保留原有期限，但逐筆狀態及可還原窗口未核對，規劃只按 5 日，不承諾 14 日 |
+| Fly snapshot retention | 2026-12-09 Fly CLI 顯示目前設定 14 日，列出的 14 筆快照均為 `created`／逐筆保留 14 日；控制台仍寫 5 日，還原前須重查，`created` 不等於逐筆還原測試 |
 | Restore drill | 每季一次，及 schema／storage 流程重大改動後一次 |
 
 RPO 是事故時最多可接受遺失多少時間的資料；RTO 是確認事故後恢復服務的
@@ -26,11 +26,11 @@ RPO 是事故時最多可接受遺失多少時間的資料；RTO 是確認事故
 3. SQLite application-consistent 備份工具：只在獲指定 operator 核准的維護／還原作業中
    使用；目前沒有已核實的定期執行或離站上傳。不可用普通 `cp` 複製運行中的 DB。
 
-2026-12-08 Fly 控制台唯讀核對：`gcc_agent_data` 為加密、附著於唯一 Machine 的
-1 GB volume；頁面列出每日 snapshot，最新可見項目建立於 2026-12-07 15:08 UTC。
-頁面未顯示每筆 snapshot 的 `created` 狀態、保留天數或可還原性。
-Fly [官方快照文件](https://docs.fly.io/volumes/snapshots/)指出，修改保留期只影響新快照；
-因此清單有較舊項目不等於目前仍有 14 日可用還原窗口。
+2026-12-09 Fly CLI 唯讀核對：`gcc_agent_data` 為加密、附著於唯一 Machine 的
+1 GB volume；`volumes show` 顯示每日 snapshot 開啟、目前設定保留 14 日；
+`volumes snapshots list` 列出的 14 筆均為 `created`，逐筆保留 14 日。
+控制台同一 volume 仍寫保留 5 日，故還原前以 CLI 重查指定快照的狀態及保留期；
+上述 metadata 不代表逐筆還原測試。先前隔離還原演練已在 `DATA-001` 記錄。
 正式 migration 前仍須按下文用 Fly CLI 核對狀態並建立 on-demand snapshot。
 
 Snapshot 及 SQLite 備份均包含 Telegram identity、email、對話和申請草稿。只可讓

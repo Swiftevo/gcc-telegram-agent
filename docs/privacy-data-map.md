@@ -70,6 +70,10 @@ GCC 的正式 data owner、可存取 production 的人員名單、SMTP operator�
 > 能接觸 production 資料。GCC owner 暫不建立新離站備份；MVP 操作界線詳見
 > [`operations-runbook.md`](operations-runbook.md)。`PRIV-001H` 保持未完成。
 
+> 2026-12-09 MVP 收尾：本機私有 access register 已建立並由 Git 忽略；記錄直接操作角色、共同部署人員及已查副本。
+> 管理員告警為 owner 與 Bot 私訊，搜尋未見舊申請通知。Fly CLI 顯示快照保留 14 日，控制台仍寫 5 日；還原前須重查。
+> 15 筆舊個人 token 暫留，交 `FLY-TOKEN-001` 逐筆核對；未覆蓋的舊副本仍未知。`PRIV-001H` 的社區 Bot MVP 清冊完成。
+
 ## 系統資料流
 
 ```text

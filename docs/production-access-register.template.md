@@ -20,4 +20,4 @@ Keep the completed register in GCC-controlled private storage. Do not commit per
 | Known exceptions and follow-up owner | |
 | Last review, next review and removal record | |
 
-The assignment above is an owner decision, not evidence that other accounts have already been removed. Record actual access only after checking each platform. `PRIV-001H` remains open until the access and backup boundaries are verified.
+The assignment above is an owner decision, not evidence that other accounts have already been removed. Record actual access only after checking each platform. The 2026-12-09 MVP inventory is kept in a local private copy excluded from Git; individual legacy token disposition remains open under `FLY-TOKEN-001`.
