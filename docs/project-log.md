@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-10：QA-LIMIT-001 群組問答配額修正驗收
+
+- PR #100 合併為 `d38e47250c03c9e2fc8b84da909d33e191c59700`。群組命令在配額檢查前忽略；只有 `@Bot` 的空提問仍先檢查封鎖狀態，但提示補問題不扣配額；真正問題維持原本的封鎖與每日 20 條配額流程。私訊路徑、限額數值與 SQLite schema 未改。
+- 本機 `tests.telegram_bot.test_group_mentions` 的 16 項及完整 `python -m tests` 的 33 個測試檔通過；新增斷言直接核對空提問與命令不呼叫扣額函式、封鎖者維持靜默、正常問題扣一次。main [Actions run 48408637522](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48408637522) 驗證及部署成功，之後唯讀查得 `/readyz`、`/opsz` 均為 HTTP 200。
+- GCC owner 確認指定群組的空 `@Bot` 訊息獲提示補問題、`/status` 無回覆、正常 GCC 問題有回答。此為可見行為驗收；沒有直接讀取 production 個人配額或收集對話截圖。`QA-LIMIT-001` 移入 Done。若有回歸，可 revert PR #100 的單一修補 commit；沒有資料遷移或設定變更。
+
 ## 2026-12-10：COHORT4-FACT-001 截止後正式問答驗收
 
 - GCC owner 確認 Cohort 4 申請已截止，並在 Bot 私訊及指定 GCC 群組分別詢問「Cohort 4 還能申請嗎？」；兩處均回答公告申請期已過，沒有聲稱仍開放。此為 owner 的文字驗收確認，沒有收集或上傳對話截圖。
