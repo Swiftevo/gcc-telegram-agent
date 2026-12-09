@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-10：COHORT4-FACT-001 截止後正式問答驗收
+
+- GCC owner 確認 Cohort 4 申請已截止，並在 Bot 私訊及指定 GCC 群組分別詢問「Cohort 4 還能申請嗎？」；兩處均回答公告申請期已過，沒有聲稱仍開放。此為 owner 的文字驗收確認，沒有收集或上傳對話截圖。
+- 已合併的 PR #51（merge `40fd644`）提供有來源的 OPS、選拔因素、計劃時間表、推薦條件及日期防線；`tests/qa/test_cohort4.py` 涵蓋截止前後與計劃／實際結果的界線。`COHORT4-FACT-001` 已達出口條件，移入 Done；本次只整理文件，不改 Bot runtime。
+- 官網公共基金頁仍顯示舊四類及「本輪申請正在開放中」。網站內容負責人稍後處理 `COHORT4-WEB-001`；Bot 的 Cohort 4 截止後問答驗收不以網站更新為前提。
+
 ## 2026-12-10：RELEASE-001 main 部署與 image 追溯驗收
 
 - PR #97 已合併為 `ccd3ee2971952750f8e94b7d340926d277e543e6`；[main Actions run 48397359353](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48397359353) 的完整驗證及 Fly 部署均成功。固定版本的 Action 與 `flyctl 0.5.14` 在 PR 和 main 均通過；PR event 沒有部署。
