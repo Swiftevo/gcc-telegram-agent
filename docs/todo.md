@@ -48,10 +48,11 @@
 承接。已核准 onboarding 尚未接線、其餘五筆案例尚未審核，分別沿用
 `ONBOARDING-RUNTIME-001`、`PGDATA-001`，不另開重複待辦。外部表格沒有結果回寫
 Bot、email verification 暫停是現行產品界線，不列為故障。
+`COHORT4-FACT-001` 的截止後私訊／指定群組問答已由 owner 驗收，移至 Done；
+`COHORT4-WEB-001` 由網站內容負責人稍後處理，不阻塞 Bot 問答驗收。
 
 | 次序 | ID | 優先級 | 工作 | 完成定義／出口條件 | 依賴 |
 |---:|---|---|---|---|---|
-| 8a | COHORT4-FACT-001 | P1 | **修正已核准 Cohort 4 公告與 Bot 舊四類的衝突** | round-scoped OPS／申請截止／五項選拔因素／計劃時間表／推薦條件有直接來源及日期防線；舊網站類別不再冒充本輪方向；merge 後 private／group E2E；未核對的歷史總額及實際撥款不入回答 | content owner 2026-10-22 決定；QA-FACT-001；I18N 後續獨立處理 |
 | 8c | QA-LIMIT-001 | P1 | **避免被忽略的群組訊息扣除問答配額** | 指定群組內只有 `@Bot` 而無問題時可提示補問題；被忽略的群組 `/command` 不回覆問答，兩者均不扣每日 20 條配額；真正問答仍先檢查封鎖及配額，私訊與群組共用限額不變；以計數斷言及真實群組驗收 | `gcc_agent/telegram/app.py` 群組處理次序；現有 group QA guard |
 | 10 | REPO-HISTORY-001 | P1 | **處理公開 Git history 可能仍保留的已移除存取資料** | 在不重新輸出 credential 原值的前提下，核實相關歷史 commit／path 及來源存取是否仍有效；如仍有效，先由來源 owner 撤銷或輪替；盤點 forks、clones、GitHub cache 及 collaborator 影響，記錄殘餘風險；另行治理決定是否需要 history rewrite，只有取得明確批准、備份及協作重置方案後才可 force-push／要求重新 clone | PGDATA-002；PRIV-001H；REPO-GOV-001；來源 owner |
 | 11 | REPO-GOV-001 | P2 | **確立多人 contributor／AI Agent 的 repository 與 release 治理** | Trunk-based model、main-only 文件／workflow 及移除無獨有 commit 的 `dev` 已完成；剩餘：盤點三位 collaborators 並採最小權限；以 CODEOWNERS 只為敏感路徑要求非作者 approval，定義 owner、emergency hotfix 及 backup operator 訓練；建立單一 `docs/ai-agent-guide.md`，規定開工必讀、TODO／scope、架構、敏感資料、production 授權、事實來源、測試與完成記錄；按實際工具加入薄入口檔並建立 PR template | 敏感 owner／backup operator 最終確認；TEST-001；PRIV-001H 共享 access register |
@@ -60,7 +61,7 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 | 12b | FLY-TOKEN-001 | P2 | **逐筆核對 15 筆舊 Fly 個人 token** | 依本機私有 access register 的建立時間及來源，確認每筆實際用途、持有人及是否仍需保留；GCC owner 已批准暫時保留，不能憑日期猜測後直接撤銷。確認不再需要的 token 再分批撤銷並驗證 Fly CLI、Dashboard、Grafana 與 GitHub 部署；只在私有名冊記錄個別結果，公開日誌只寫總量與日期 | PRIV-001H；PRODUCTION_ACCESS_OPERATOR |
 | 13 | PRIV-001G | P2 | **提供用戶資料查閱、匯出及刪除流程** | 驗證 requestor，只處理自己的資料；完整涵蓋重複儲存及關聯 row，記錄最小 audit，清楚說明 backup／Telegram 外部副本延遲 | PRIV-001C、PRIV-001D、PRIV-001F；ACCESS-002；PRIV-001H 副本邊界 |
 | 14 | ONBOARDING-RUNTIME-001 | P2 | **把核准的新手內容接入輕量、問題驅動問答** | 僅讓 `GCC_GROUP_ID` 現任 human 成員使用；以 `data/onboarding.yaml` approved topics 作 deterministic-first 回答，每次最多一個自然延伸提示、不建立按鈕選單；不自動抓飛書、不新增永久興趣 profile、不改申請／管理能力；以已核准 Cohort 4 OPS 方向為現行優先內容；完整 private／group、rate-limit、session、fallback、fact-boundary、production E2E 及 rollback 驗收 | `ONBOARDING-CONTENT-001` baseline；Cohort 4 owner priority 已定；P1 scope freeze；多語另見 `ONBOARDING-I18N-001` |
-| 14a | COHORT4-WEB-001 | P2 | **對齊官網仍顯示的舊四類及表格入口** | 由網站內容 owner 確認公共基金頁、Cohort 4 項目表格、任何舊個人基本收入表格及公告之間的方向、日期和入口；更新公開網站或清楚標示舊輪次，避免 Bot 與網站互相矛盾；不由 Bot 自動改網站 | GCC 網站內容 owner；COHORT4-FACT-001 |
+| 14a | COHORT4-WEB-001 | P2 | **對齊官網仍顯示的舊四類及表格入口** | 由網站內容 owner 稍後確認公共基金頁、Cohort 4 項目表格、任何舊個人基本收入表格及公告之間的方向、日期和入口；更新公開網站或清楚標示舊輪次，避免 Bot 與網站互相矛盾；不由 Bot 自動改網站 | GCC 網站內容 owner；COHORT4-FACT-001 已完成 |
 | 14b | UNIVERSITY-2026-SOURCE-001 | P2 | **同步高校計劃表格、附錄及官網入口** | 外部表格的校友聯動改為 owner 核准的 150 USD／場；附錄日常運營改為按年度申請；官網舊高校 Web3／通用專項入口標清 2025 歷史與 2026 新計劃，ETH City 仍為獨立線；變更後重驗公開頁及 Bot 路由 | GCC 表格／網站 owner；UNIVERSITY-2026-FACT-001 |
 | 14c | QA-CLARIFY-001 | P2 | **讓含糊的跨計劃追問走出重複澄清** | 連續含糊追問時提供可直接選擇的具體計劃／年份及提問示例；用戶補足資訊後能轉入相應已審核來源，已核准的兩計劃比較仍可直接回答；未釐清時不落入無來源 AI 猜答；覆蓋私訊／群組、繁／簡／英及連續追問測試 | `gcc_agent/qa/prompts.py` 澄清路由；QA-ROUTE-001、QA-ROUTE-002 |
 | 14d | DOC-RUNTIME-001 | P2 | **對齊舊項目表與實際問答資料接線文件** | 核實 production 問答沒有呼叫 `load_projects()` 後，修正 `docs/project-data-pipeline.md` 將 `projects.yaml` 稱為 runtime 相容來源的說法；明確標示它是凍結 legacy 清冊，列出現時 Bot 可用的 canonical case／歷史／當期資料入口，避免維護者把新資料寫入不被讀取的檔案；核對相關 README／資料指南的引用 | PGDATA-002、PGDATA-001；`gcc_agent/knowledge/loaders.py` 與 QA 呼叫鏈 |
@@ -81,6 +82,7 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 
 | 日期 | ID | 原優先級 | 完成內容 | 證據 |
 |---|---|---|---|---|
+| 2026-12-10 | COHORT4-FACT-001 | P1 | 已核准 Cohort 4 公告的 OPS 三方向、申請截止、選拔因素、計劃時間表及推薦條件已接入 Bot；截止後回覆申請期已過，不把計劃節點當作結果或撥款。官網舊四類及開放字句由網站 owner 稍後處理，仍列 `COHORT4-WEB-001` | PR #51／merge `40fd644`；`tests/qa/test_cohort4.py` 涵蓋到期、來源與事實邊界；2026-12-10 owner 確認私訊與指定群組詢問「Cohort 4 還能申請嗎？」均回答已截止、沒有聲稱仍開放；本次未修改 Bot runtime |
 | 2026-12-10 | RELEASE-001 | P1 | 五個 GitHub workflow 的外部 Action 均固定至已核實的完整 SHA；Fly setup Action 移除 `@master`，PR 與部署均固定 `flyctl 0.5.14` 並檢查版本；兩個 job 驗證 checkout 等於 `GITHUB_SHA`。更新與 rollback 流程見 operations runbook；實際 image rollback 演練仍是 `RELEASE-DRILL-001` | PR #97／merge `ccd3ee2`；main [Actions run 48397359353](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48397359353) 的完整 Verify release 與 Deploy app 成功；Fly `image show --json` 唯讀查得 Machine `7813de2bdd3638` 的 `GH_SHA=ccd3ee2971952750f8e94b7d340926d277e543e6` 與 main commit 相符、digest `sha256:e333bfda9f876df652cca8f6e4d0ed4517462a1e9a37afb1e9bc019b24b66398`；`/healthz`、`/readyz`、`/opsz` 均 200。未改 SQLite、token 或 volume |
 | 2026-12-09 | PRIV-001H | P1 | 完成社區 Bot MVP 的 production 存取與副本邊界：指定可換人的直接操作角色、三名共同部署人員與 Fly Team 權限；新 app deploy token 已經 CI／Bot 驗收。Fly CLI 查得每日快照啟用、現行及逐筆保留 14 日，14 筆均 `created`，既有隔離還原演練已通過；控制台仍顯示 5 日，還原前須重查。Fly `/data`、本機常用目錄及已連接 Drive 搜尋未見手動副本，其他位置保持未知；owner 在一對一管理員聊天搜尋未見舊申請通知。本機私有 access register 已建立並由 Git 忽略。owner 決定暫不新增離站備份，15 筆舊 token 暫保留並轉 `FLY-TOKEN-001` 逐筆核對 | PR #95 已 merge；本後續 PR 補齊 CLI／清冊證據。`git check-ignore` 確認私有名冊不入 Git；沒有讀 token 值、資料庫 row 或聊天內容，亦沒有撤銷 token／更動 production 設定；未覆蓋的舊副本與個人 token 權限列為已知殘餘風險 |
 | 2026-12-07 | ADMIN-CMD-001 | P1 | `/status`、`/update_values` 改由獨立私訊管理權限檢查處理，不再查群組資格或消耗每日問答配額；封鎖帳號仍拒絕。新增可選的 `ADMIN_COMMAND_USER_IDS` 設定，額外管理員只獲這兩個命令，不取得身份／封鎖操作權；正式環境沒有新增管理員 ID | PR #85／merge `fbcb62f`；本地及 main 完整 32 個測試檔、Actions `47717999272` Verify release／Fly Deploy 成功；GCC owner 真實私訊確認原管理員 `/status`、`/update_values` 正常，普通測試帳號 `/status` 被拒；驗收後 `/healthz`、`/readyz`、`/opsz` 均 200。新增／移除管理員與配額已滿由自動測試覆蓋，沒有在正式環境增列管理員或耗盡配額 |
