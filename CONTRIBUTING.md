@@ -2,6 +2,9 @@
 
 感谢你愿意改进 GCC Telegram AI 助手。这份文档说明怎么参与，以及提交时要遵守的约定。
 
+编码 Agent 与多人维护的开工顺序、运行结构和资料边界统一见
+[`docs/ai-agent-guide.md`](docs/ai-agent-guide.md)。
+
 提问或报告问题请开 [Issue](https://github.com/Swiftevo/gcc-telegram-agent/issues)。准备改代码请发 Pull Request。更完整的行为约定见 [行为准则](CODE_OF_CONDUCT.md)。
 
 ## 分支约定
@@ -88,7 +91,7 @@ python -m tests
 
 ### Pull Request
 
-PR 标题与提交说明同样清晰。正文建议包含：
+PR 标题与提交说明同样清晰。请按仓库的 PR 模板填写范围、资料边界、验证、部署影响与回退；至少说明：
 
 - **Summary**：改了什么、为什么
 - **Test plan**：你怎么验证的（命令、Telegram 操作路径）
