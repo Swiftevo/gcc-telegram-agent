@@ -1,4 +1,13 @@
 # flyctl launch added from .gitignore
+# Local Git history and private operator records must never enter an image.
+.git
+internal/
+backups/
+.test-deps/
+.codex/
+.agents/
+.aws/
+
 # 環境變數（絕對不能上傳）
 **/.env
 **/.env.*
@@ -14,6 +23,10 @@
 # 測試資料庫（臨時檔案）
 **/test_*.db
 **/gcc_agent.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite3
+**/*.sqlite3.manifest.json
 
 # 系統
 **/.DS_Store

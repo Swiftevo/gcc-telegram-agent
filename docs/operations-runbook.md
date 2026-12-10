@@ -396,6 +396,13 @@ that is rolled back without changing data. If it fails:
 
 ## Code rollback
 
+Before a local or CI image build, keep `.git`, `internal/`, `.env` and local
+backup/database files outside the Docker context via `.dockerignore`.
+`IMAGE-CONTEXT-001` has an isolated Docker build check with harmless sentinels.
+If this rule is removed or the image contains one of those paths, stop the
+release and rebuild from a corrected context. Reverting the ignore rule is not
+a safe rollback because it can reintroduce private material into an image.
+
 Fly rollback means redeploying a known-good earlier image; it does not reverse
 SQLite migrations or restore data.
 
