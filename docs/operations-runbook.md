@@ -73,24 +73,28 @@ The repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
 `main` is the only production branch. A pull request, `Verify release` and
 thread resolution are currently required; the 2026-12-10 read-only ruleset
 check found zero required approvals and code-owner review disabled. The
-proposed `.github/CODEOWNERS` lists only deploy, access, persistence and
-reviewed-evidence paths. It requests reviews after merge, but **does not yet
-enforce an approval**. Enabling code-owner review in the main ruleset is a
-separate setting change. Confirm the listed accounts still have write access
-and an available non-author reviewer before switching it on.
+`.github/CODEOWNERS` file lists deploy, access, persistence and reviewed-evidence
+paths. It requests reviews but **does not enforce an approval**. On 2026-12-10,
+the GCC owner chose to keep zero required approvals for this community Bot MVP.
+Do not describe CODEOWNERS requests as mandatory reviews. Any later change to
+the main ruleset needs a new owner decision and a check that a non-author
+reviewer is available.
 
-For an urgent fix, first use a short branch and PR with the same release check
-and applicable review. The production operator may follow the incident and
-rollback procedures below to contain an active incident. Do not bypass the
-ruleset, force-push, or turn off checks as a routine hotfix. If the approval
-path is unavailable, record the incident and have the GCC owner decide a
-specific temporary exception and its restoration; document the actual action
-without copying secrets or user content into public records.
+For an urgent fix, use a short branch and PR with the same required release
+check. Request review for CODEOWNERS paths when feasible. If a reviewer is
+unavailable, the current zero-approval policy still allows merge after the
+required checks; tell the GCC owner and record why. The production operator
+may use the incident and rollback procedures below to contain an active
+incident. Do not bypass the ruleset, force-push, or disable checks as a routine
+hotfix. Document the action without copying secrets or user content into
+public records.
 
 The GCC owner assigns a backup operator in the private access register before
 granting platform permissions. Training covers reading this runbook, a
 non-production deployment/recovery exercise, checking `Verify release`,
 identifying the deployed commit/image, and checking `/readyz` and `/opsz`.
+The owner placed the first assignment and isolated exercise under
+`RELEASE-DRILL-001`; no backup holder is implied by this document.
 Record the trainer, date, exercise and effective permissions privately. The
 backup is not presumed to hold direct production-data access merely because
 they can review or deploy. On replacement, update CODEOWNERS and the register,
