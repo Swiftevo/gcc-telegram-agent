@@ -3,7 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
-## 2026-12-10：IMAGE-CONTEXT-001 建置上下文缺口（待 PR／部署驗證）
+## 2026-12-11：IMAGE-CONTEXT-001 建置上下文修補驗收
+
+- PR #104 合併為 `a59066728ee2284964f2b7e98e6cfd798e6be425`。PR Actions run `48565368461` 的 `Exclude local private files` 與 run `48565367671` 的 `Verify release` 通過；main Actions run `48659571744` 的 `Verify release` 與 `Deploy app` 均成功。2026-12-11 唯讀檢查 production `/healthz`、`/readyz`、`/opsz` 均回傳 HTTP 200。沒有讀取 production SQLite row 或本機私有檔內容。
+- `.dockerignore` 阻止以本機工作目錄建置時把 Git 歷史、`internal/`、備份及環境檔帶入新映像；隔離 Docker 檢查只用了無敏感資料的 sentinel。舊映像是否包含私有檔仍未核查，不應視為已清除。若映像缺少必要程式，應修正 ignore 規則後重建；不能直接撤銷排除規則作為 rollback。`RELEASE-DRILL-001` 現為下一項。
+
+## 2026-12-10：IMAGE-CONTEXT-001 建置上下文缺口（修補前紀錄）
 
 - 準備 `RELEASE-DRILL-001` 時發現 Dockerfile 使用 `COPY . .`，原 `.dockerignore` 排除了環境檔及部分測試資料，卻未排除本機 `internal/private/`、備份與 `.git`。本機建置可能把私有資料或歷史物件放入映像；這是建置邊界風險，尚未聲稱任何 production image 已實際包含它們。
 - 新增 `.dockerignore` 排除規則及專用 GitHub Actions check：只建立無敏感資料的 sentinel，建置映像後檢查私有路徑不存在、`main.py` 仍存在；不啟動 Bot、不使用 Telegram／Fly token 或 production volume。需在 PR 及 main 驗證後，才把 `IMAGE-CONTEXT-001` 移入 Done。

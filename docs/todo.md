@@ -58,12 +58,11 @@ main 部署成功。2026-12-10 GCC owner 明確選擇維持 0 人強制批准；
 只請求審核，不構成合併門檻。owner 將 backup operator 的指定與隔離演練
 併入 `RELEASE-DRILL-001`，`REPO-GOV-001` 依 MVP 範圍移至 Done。
 準備隔離演練時發現 Dockerfile 的 `COPY . .` 可在本機建置時帶入未被
-`.dockerignore` 排除的私有目錄及 Git 歷史；先修 `IMAGE-CONTEXT-001`，
-再執行 `RELEASE-DRILL-001`。
+`.dockerignore` 排除的私有目錄及 Git 歷史；`IMAGE-CONTEXT-001` 已經
+隔離建置檢查、main 部署與健康端點驗收，接著處理 `RELEASE-DRILL-001`。
 
 | 次序 | ID | 優先級 | 工作 | 完成定義／出口條件 | 依賴 |
 |---:|---|---|---|---|---|
-| 11a | IMAGE-CONTEXT-001 | P1 | **排除映像建置上下文中的本機私有目錄及 Git 歷史** | `.dockerignore` 排除 `.git`、`internal/`、本機備份與環境檔；使用無敏感資料的 sentinel 在隔離 Docker build 中驗證映像不含這些路徑，同時保留 Bot 必要程式檔；main CI／部署成功並記錄 rollback。不得輸出任何舊存取值或本機私有檔內容 | Dockerfile `COPY . .`；REPO-HISTORY-001 繼續暫緩 |
 | 12 | RELEASE-DRILL-001 | P2 | **在隔離環境完成 image rollback／roll-forward 演練及後備操作員訓練** | 由 owner 屆時指定一位後備操作員，記入私有 access register；使用不含 production token、volume 或真實流量的隔離環境，選定可追溯的 current／known-good images，實際 rollback 再 roll-forward；由後備操作員練習檢查 `Verify release`、image SHA、endpoints、logs、schema compatibility 及恢復時間；留下 operator、時間、證據和失敗處理。訓練不自動授予 production 資料或 Fly 權限；production 演練另需 maintenance window | RELEASE-001、OPS-001、DATA-001、REPO-GOV-001；後備人選由 owner 指定 |
 | 12a | ACCESS-002 | P2 | **人工管理身份的後續撤銷／降級政策** | 指定群組現任成員的私訊資格每次即時查核；退群後下次查核即失去一般問答資格，普通閒置身份已有 90 日清理。`/block`、`/unblock`、operator audit 與即時撤銷測試已由 `ACCESS-PAY-001` 完成。剩餘：對人工授予的特殊身份及封鎖紀錄，定義何時降級、撤銷或保留，以及由誰執行和核對；不重啟 email verification | TEST-001；ACCESS-001；PRIV-001D；ACCESS-PAY-001 |
 | 12b | FLY-TOKEN-001 | P2 | **逐筆核對 15 筆舊 Fly 個人 token** | 依本機私有 access register 的建立時間及來源，確認每筆實際用途、持有人及是否仍需保留；GCC owner 已批准暫時保留，不能憑日期猜測後直接撤銷。確認不再需要的 token 再分批撤銷並驗證 Fly CLI、Dashboard、Grafana 與 GitHub 部署；只在私有名冊記錄個別結果，公開日誌只寫總量與日期 | PRIV-001H；PRODUCTION_ACCESS_OPERATOR |
@@ -96,6 +95,7 @@ main 部署成功。2026-12-10 GCC owner 明確選擇維持 0 人強制批准；
 
 | 日期 | ID | 原優先級 | 完成內容 | 證據 |
 |---|---|---|---|---|
+| 2026-12-11 | IMAGE-CONTEXT-001 | P1 | `.dockerignore` 排除 Git 歷史、本機私有目錄、備份、環境檔及 SQLite 暫存檔；隔離 Docker 建置檢查以無敏感資料的 sentinel 驗證映像保留 `main.py`、不含排除路徑。已在 main 部署並通過健康端點。回退須使用已核實且沒有相關路徑的映像重新建置；不得撤銷排除規則作為回退。舊映像及公開 Git 歷史不在本次修補範圍 | PR #104／merge `a590667`；PR Actions `48565368461` 的 `Exclude local private files`、`48565367671` 的 `Verify release` 通過；main Actions `48659571744` 的 `Verify release`／`Deploy app` 通過；2026-12-11 唯讀檢查 `/healthz`、`/readyz`、`/opsz` 均為 HTTP 200。沒有檢查或輸出任何私有檔內容 |
 | 2026-12-10 | REPO-GOV-001 | P2 | 採 main-only PR／Verify release 流程；建立單一 Agent 指南、薄入口、PR 模板、敏感路徑 CODEOWNERS 及緊急修復程序。owner 決定社區 Bot MVP 維持 0 人強制批准；CODEOWNERS 只請求審核。三位 write 協作者維持共同部署權限；後備操作員的指定／訓練轉入 `RELEASE-DRILL-001` | PR #102／merge `3ffc882`，main Actions run `48546966397` 成功；GitHub CODEOWNERS parser 0 錯誤；2026-12-10 ruleset 唯讀核對仍為 0 required approval、code-owner review disabled、PR／Verify release／thread resolution 生效；owner 文字決定 MVP 審核及後備訓練安排。未改平台權限或 production 資料 |
 | 2026-12-10 | QA-LIMIT-001 | P1 | 群組空 `@Bot` 訊息先做封鎖檢查並提示補問題、不扣配額；被忽略的群組命令無回覆且不扣配額；真正問題仍走原有封鎖與每日 20 條限額。私訊限額未改，沒有資料庫遷移 | PR #100／merge `d38e472`；本機完整 33 個測試檔與 main [Actions run 48408637522](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48408637522) 通過；計數測試斷言空提問／命令零扣額、正常問題扣一次；owner 確認群組空提問有提示、`/status` 無回覆、正常問題有回答；部署後 `/readyz`、`/opsz` 均 200。沒有讀取 production 個人計數或上傳截圖 |
 | 2026-12-10 | COHORT4-FACT-001 | P1 | 已核准 Cohort 4 公告的 OPS 三方向、申請截止、選拔因素、計劃時間表及推薦條件已接入 Bot；截止後回覆申請期已過，不把計劃節點當作結果或撥款。官網舊四類及開放字句由網站 owner 稍後處理，仍列 `COHORT4-WEB-001` | PR #51／merge `40fd644`；`tests/qa/test_cohort4.py` 涵蓋到期、來源與事實邊界；2026-12-10 owner 確認私訊與指定群組詢問「Cohort 4 還能申請嗎？」均回答已截止、沒有聲稱仍開放；本次未修改 Bot runtime |
