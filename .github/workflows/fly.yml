@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements.txt
-      - run: python -m compileall -q gcc_agent main.py
+      - run: python -m compileall -q gcc_agent main.py scripts/release_drill_probe.py
       - run: python -m gcc_agent.knowledge.validate_cases
       - run: python -m gcc_agent.knowledge.validate_history
       - run: python -m tests
