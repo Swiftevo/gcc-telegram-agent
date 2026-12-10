@@ -57,9 +57,13 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 main 部署成功。2026-12-10 GCC owner 明確選擇維持 0 人強制批准；CODEOWNERS
 只請求審核，不構成合併門檻。owner 將 backup operator 的指定與隔離演練
 併入 `RELEASE-DRILL-001`，`REPO-GOV-001` 依 MVP 範圍移至 Done。
+準備隔離演練時發現 Dockerfile 的 `COPY . .` 可在本機建置時帶入未被
+`.dockerignore` 排除的私有目錄及 Git 歷史；先修 `IMAGE-CONTEXT-001`，
+再執行 `RELEASE-DRILL-001`。
 
 | 次序 | ID | 優先級 | 工作 | 完成定義／出口條件 | 依賴 |
 |---:|---|---|---|---|---|
+| 11a | IMAGE-CONTEXT-001 | P1 | **排除映像建置上下文中的本機私有目錄及 Git 歷史** | `.dockerignore` 排除 `.git`、`internal/`、本機備份與環境檔；使用無敏感資料的 sentinel 在隔離 Docker build 中驗證映像不含這些路徑，同時保留 Bot 必要程式檔；main CI／部署成功並記錄 rollback。不得輸出任何舊存取值或本機私有檔內容 | Dockerfile `COPY . .`；REPO-HISTORY-001 繼續暫緩 |
 | 12 | RELEASE-DRILL-001 | P2 | **在隔離環境完成 image rollback／roll-forward 演練及後備操作員訓練** | 由 owner 屆時指定一位後備操作員，記入私有 access register；使用不含 production token、volume 或真實流量的隔離環境，選定可追溯的 current／known-good images，實際 rollback 再 roll-forward；由後備操作員練習檢查 `Verify release`、image SHA、endpoints、logs、schema compatibility 及恢復時間；留下 operator、時間、證據和失敗處理。訓練不自動授予 production 資料或 Fly 權限；production 演練另需 maintenance window | RELEASE-001、OPS-001、DATA-001、REPO-GOV-001；後備人選由 owner 指定 |
 | 12a | ACCESS-002 | P2 | **人工管理身份的後續撤銷／降級政策** | 指定群組現任成員的私訊資格每次即時查核；退群後下次查核即失去一般問答資格，普通閒置身份已有 90 日清理。`/block`、`/unblock`、operator audit 與即時撤銷測試已由 `ACCESS-PAY-001` 完成。剩餘：對人工授予的特殊身份及封鎖紀錄，定義何時降級、撤銷或保留，以及由誰執行和核對；不重啟 email verification | TEST-001；ACCESS-001；PRIV-001D；ACCESS-PAY-001 |
 | 12b | FLY-TOKEN-001 | P2 | **逐筆核對 15 筆舊 Fly 個人 token** | 依本機私有 access register 的建立時間及來源，確認每筆實際用途、持有人及是否仍需保留；GCC owner 已批准暫時保留，不能憑日期猜測後直接撤銷。確認不再需要的 token 再分批撤銷並驗證 Fly CLI、Dashboard、Grafana 與 GitHub 部署；只在私有名冊記錄個別結果，公開日誌只寫總量與日期 | PRIV-001H；PRODUCTION_ACCESS_OPERATOR |

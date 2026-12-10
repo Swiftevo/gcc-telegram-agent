@@ -1,0 +1,37 @@
+name: Verify Docker context
+
+on:
+  pull_request:
+    paths:
+      - .dockerignore
+      - Dockerfile
+      - .github/workflows/docker-context.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image-boundary:
+    name: Exclude local private files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Create harmless local-only fixtures
+        run: |
+          mkdir -p internal/private backups .test-deps
+          printf 'context test only\n' > internal/private/context-sentinel.txt
+          printf 'context test only\n' > backups/context-sentinel.sqlite3
+          printf 'context test only\n' > .test-deps/context-sentinel.txt
+          printf 'context test only\n' > .env
+      - name: Build and inspect image without starting the Bot
+        run: |
+          docker build -t gcc-context-check .
+          docker run --rm --entrypoint sh gcc-context-check -c '
+            test -f /app/main.py &&
+            test ! -e /app/.git &&
+            test ! -e /app/internal &&
+            test ! -e /app/backups &&
+            test ! -e /app/.test-deps &&
+            test ! -e /app/.env
+          '

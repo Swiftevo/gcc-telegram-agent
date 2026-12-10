@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-10：IMAGE-CONTEXT-001 建置上下文缺口（待 PR／部署驗證）
+
+- 準備 `RELEASE-DRILL-001` 時發現 Dockerfile 使用 `COPY . .`，原 `.dockerignore` 排除了環境檔及部分測試資料，卻未排除本機 `internal/private/`、備份與 `.git`。本機建置可能把私有資料或歷史物件放入映像；這是建置邊界風險，尚未聲稱任何 production image 已實際包含它們。
+- 新增 `.dockerignore` 排除規則及專用 GitHub Actions check：只建立無敏感資料的 sentinel，建置映像後檢查私有路徑不存在、`main.py` 仍存在；不啟動 Bot、不使用 Telegram／Fly token 或 production volume。需在 PR 及 main 驗證後，才把 `IMAGE-CONTEXT-001` 移入 Done。
+- 原有 Git history／公開 fork 的後續處理仍依 owner 決定暫緩；本修補只防止未來建置繼續打包這類本機內容，不清除已建映像或公開 Git 歷史。
+
 ## 2026-12-10：REPO-GOV-001 審核門檻 MVP 決定
 
 - PR #102 合併為 `3ffc88215fd5c007adf03f0cdd83071696674375`；main Fly Deploy run `48546966397` 成功，GitHub CODEOWNERS parser 回報 0 個錯誤。四位列名帳號目前分別為一位 admin、三位 write 共同部署人員。
