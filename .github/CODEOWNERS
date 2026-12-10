@@ -1,7 +1,7 @@
 # Sensitive deploy, access and evidence paths only.
 # All listed accounts are current GCC-approved co-deployment maintainers.
-# The main ruleset must separately enable required code-owner review;
-# this file alone requests review but does not block a merge.
+# GCC owner chose review requests without a mandatory approval gate for the MVP.
+# This file identifies reviewers; it does not block a merge.
 /.github/CODEOWNERS @Swiftevo @hkun0120 @China-Chris @kaylia-builder
 /.github/PULL_REQUEST_TEMPLATE.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
 /.github/workflows/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder

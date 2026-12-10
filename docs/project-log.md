@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-10：REPO-GOV-001 審核門檻 MVP 決定
+
+- PR #102 合併為 `3ffc88215fd5c007adf03f0cdd83071696674375`；main Fly Deploy run `48546966397` 成功，GitHub CODEOWNERS parser 回報 0 個錯誤。四位列名帳號目前分別為一位 admin、三位 write 共同部署人員。
+- GCC owner 明確選擇維持 main ruleset 的 0 人強制批准；CODEOWNERS 只發出審核請求，不作 merge gate。這是 MVP 取捨，不應描述為「敏感路徑已強制獨立審核」。PR、`Verify release`、討論解決及禁止 force push 的既有規則維持。
+- GCC owner 決定將 backup operator 的指定和非 production 演練併入下一項 `RELEASE-DRILL-001`，屆時選人並更新私有 access register；訓練不自動授予 production 存取。`REPO-GOV-001` 依此 MVP 範圍移至 Done。若日後要啟用強制審核，需另作 owner 決定及驗證實際規則。
+
 ## 2026-12-10：REPO-HISTORY-001 只讀盤點與 owner 暫緩決定
 
 - 只讀核對確認：主儲存庫的舊版本仍在 Git 歷史；一個公開 fork 的現行來源檔仍與清理前版本相同。沒有讀取或重新輸出舊存取值；錄影來源是否仍有效未知。
@@ -13,7 +19,7 @@
 
 - 從已合併的 `main` 建立短期分支及 draft PR #102，補單一 Agent 工作指南、薄入口檔、PR 模板與只涵蓋部署／權限／問答／證據等敏感路徑的 CODEOWNERS。GitHub 唯讀核對顯示一位 admin、三位已獲 owner 接受的 write 共同部署人員。
 - 2026-12-10 main ruleset 仍是 PR、`Verify release`、討論解決，但 required approval 為 0，code-owner review 關閉。CODEOWNERS 合併後會提出審核請求，但未改 ruleset 前不構成合併門檻。另補緊急修復與 backup operator 訓練／換人程序；實際 backup 人選與權限尚未指定。
-- 此階段沒有更改 GitHub 權限、規則、Fly、Bot runtime 或 production；待 PR 合併後核對 CODEOWNERS，另以已確認的非作者審核人啟用規則並驗收。`REPO-GOV-001` 保持 active，不能憑文件宣稱審核門檻已生效。
+- 此階段沒有更改 GitHub 權限、規則、Fly、Bot runtime 或 production；待 PR 合併後核對 CODEOWNERS，是否啟用強制審核則由 owner 另定。後續 MVP 決定見上方，不得憑文件宣稱審核門檻已生效。
 
 ## 2026-12-10：QA-LIMIT-001 群組問答配額修正驗收
 
