@@ -53,7 +53,7 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 2026-12-10，GCC owner 決定暫緩 `REPO-HISTORY-001` 的公開 fork／舊錄影後續處理，
 先繼續主版本工作；已確認的範圍與未知事項記於本機 Git-ignored 私有審計。
 此決定不代表舊存取資料已失效或 Git 歷史已清除。
-`REPO-GOV-001` 已有指南、入口檔、PR 模板及敏感路徑 CODEOWNERS 的分支草案；
+`REPO-GOV-001` 已有指南、入口檔、PR 模板及敏感路徑 CODEOWNERS 的 draft PR #102；
 GitHub 規則尚未啟用 code-owner approval，backup operator 尚未指定／訓練，
 因此仍是下一個 active 項目。
 

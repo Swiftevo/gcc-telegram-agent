@@ -11,7 +11,7 @@
 
 ## 2026-12-10：REPO-GOV-001 主版本治理文件與審核路徑草案
 
-- 從已合併的 `main` 建立短期分支，補單一 Agent 工作指南、薄入口檔、PR 模板與只涵蓋部署／權限／問答／證據等敏感路徑的 CODEOWNERS。GitHub 唯讀核對顯示一位 admin、三位已獲 owner 接受的 write 共同部署人員。
+- 從已合併的 `main` 建立短期分支及 draft PR #102，補單一 Agent 工作指南、薄入口檔、PR 模板與只涵蓋部署／權限／問答／證據等敏感路徑的 CODEOWNERS。GitHub 唯讀核對顯示一位 admin、三位已獲 owner 接受的 write 共同部署人員。
 - 2026-12-10 main ruleset 仍是 PR、`Verify release`、討論解決，但 required approval 為 0，code-owner review 關閉。CODEOWNERS 合併後會提出審核請求，但未改 ruleset 前不構成合併門檻。另補緊急修復與 backup operator 訓練／換人程序；實際 backup 人選與權限尚未指定。
 - 此階段沒有更改 GitHub 權限、規則、Fly、Bot runtime 或 production；待 PR 合併後核對 CODEOWNERS，另以已確認的非作者審核人啟用規則並驗收。`REPO-GOV-001` 保持 active，不能憑文件宣稱審核門檻已生效。
 

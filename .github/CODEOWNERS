@@ -7,6 +7,9 @@
 /.github/workflows/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
 /AGENTS.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
 /docs/ai-agent-guide.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/docs/operations-runbook.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/docs/privacy-data-map.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/docs/project-case-runtime.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
 /main.py @Swiftevo @hkun0120 @China-Chris @kaylia-builder
 /requirements.txt @Swiftevo @hkun0120 @China-Chris @kaylia-builder
 /fly.toml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
