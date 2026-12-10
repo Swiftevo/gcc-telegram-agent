@@ -8,6 +8,7 @@
 - GCC owner 指定一名現有 GitHub write 協作者作為後備操作員人選；GitHub 唯讀核對其 repository 權限為 write。這不授予 Fly、正式資料或新的部署權限。姓名與演練狀態只記於本機 Git-ignored 私有名冊。
 - 準備手動觸發的 GitHub runner 隔離演練：用 PR #104 合併版本作 known-good，以工作流程執行時的 main commit 作 current，兩個 Docker 映像依序 current → known-good → current 共用一次性 SQLite。以映像內的資料庫及 ops 模組檢查 schema、SQLite quick check、三個 HTTP 健康端點和切換時間；Bot／Telegram 狀態由本地 probe 模擬。沒有 production token、volume 或真實流量。此時尚未執行演練，不把準備工作標為完成。
 - 待工作流程合併並由後備操作員親自執行、核對 Actions、image SHA、端點、logs、schema compatibility 與時間後，才可依結果關閉 `RELEASE-DRILL-001`。隔離演練不代替正式 Fly rollback 或實際 Telegram 問答驗收。
+- PR #106 預演的 [隔離演練 run 48668967773](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48668967773) 與 [Verify release run 48668967429](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48668967429) 均通過。預演三段依序使用 current／known-good／current 映像；每段 schema version 6、SQLite quick check 為 `ok`，`/healthz`、`/readyz`、`/opsz` 均回傳 200，三段耗時分別為 12、11、12 秒（含容器停止時間）。預演只驗證 PR 的隔離步驟，後備操作員的 main 手動演練仍待進行。
 
 ## 2026-12-11：IMAGE-CONTEXT-001 建置上下文修補驗收
 
