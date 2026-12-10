@@ -68,6 +68,35 @@ not a claim that they hold Fly Team membership or perform routine data reads.
 The repository approval/deploy boundary is also tracked by `REPO-GOV-001` and
 `RELEASE-001`.
 
+## Repository review and emergency release
+
+`main` is the only production branch. A pull request, `Verify release` and
+thread resolution are currently required; the 2026-12-10 read-only ruleset
+check found zero required approvals and code-owner review disabled. The
+proposed `.github/CODEOWNERS` lists only deploy, access, persistence and
+reviewed-evidence paths. It requests reviews after merge, but **does not yet
+enforce an approval**. Enabling code-owner review in the main ruleset is a
+separate setting change. Confirm the listed accounts still have write access
+and an available non-author reviewer before switching it on.
+
+For an urgent fix, first use a short branch and PR with the same release check
+and applicable review. The production operator may follow the incident and
+rollback procedures below to contain an active incident. Do not bypass the
+ruleset, force-push, or turn off checks as a routine hotfix. If the approval
+path is unavailable, record the incident and have the GCC owner decide a
+specific temporary exception and its restoration; document the actual action
+without copying secrets or user content into public records.
+
+The GCC owner assigns a backup operator in the private access register before
+granting platform permissions. Training covers reading this runbook, a
+non-production deployment/recovery exercise, checking `Verify release`,
+identifying the deployed commit/image, and checking `/readyz` and `/opsz`.
+Record the trainer, date, exercise and effective permissions privately. The
+backup is not presumed to hold direct production-data access merely because
+they can review or deploy. On replacement, update CODEOWNERS and the register,
+remove platform access where appropriate, and verify the old access no longer
+works.
+
 Fly's production organization Team page showed one Admin member and no other
 members. On 2026-12-09, the app Tokens page showed one app-scoped deploy token
 used by the verified GitHub deployment. The legacy personal access token page

@@ -3,6 +3,18 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-10：REPO-HISTORY-001 只讀盤點與 owner 暫緩決定
+
+- 只讀核對確認：主儲存庫的舊版本仍在 Git 歷史；一個公開 fork 的現行來源檔仍與清理前版本相同。沒有讀取或重新輸出舊存取值；錄影來源是否仍有效未知。
+- 核對到 fork 帳號具本 repo 協作者身份，尚未聯絡或改動 fork。更完整的路徑、雜湊與協調草稿只在本機 Git-ignored 私有審計。
+- GCC owner 決定先暫緩 fork 舊錄影後續處理、繼續主版本。`REPO-HISTORY-001` 移出 active queue 而未標完成；待來源存取核實與 fork 協調時重啟。沒有改寫 Git 歷史、撤銷存取或改動 production。
+
+## 2026-12-10：REPO-GOV-001 主版本治理文件與審核路徑草案
+
+- 從已合併的 `main` 建立短期分支，補單一 Agent 工作指南、薄入口檔、PR 模板與只涵蓋部署／權限／問答／證據等敏感路徑的 CODEOWNERS。GitHub 唯讀核對顯示一位 admin、三位已獲 owner 接受的 write 共同部署人員。
+- 2026-12-10 main ruleset 仍是 PR、`Verify release`、討論解決，但 required approval 為 0，code-owner review 關閉。CODEOWNERS 合併後會提出審核請求，但未改 ruleset 前不構成合併門檻。另補緊急修復與 backup operator 訓練／換人程序；實際 backup 人選與權限尚未指定。
+- 此階段沒有更改 GitHub 權限、規則、Fly、Bot runtime 或 production；待 PR 合併後核對 CODEOWNERS，另以已確認的非作者審核人啟用規則並驗收。`REPO-GOV-001` 保持 active，不能憑文件宣稱審核門檻已生效。
+
 ## 2026-12-10：QA-LIMIT-001 群組問答配額修正驗收
 
 - PR #100 合併為 `d38e47250c03c9e2fc8b84da909d33e191c59700`。群組命令在配額檢查前忽略；只有 `@Bot` 的空提問仍先檢查封鎖狀態，但提示補問題不扣配額；真正問題維持原本的封鎖與每日 20 條配額流程。私訊路徑、限額數值與 SQLite schema 未改。

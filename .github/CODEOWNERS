@@ -1,0 +1,30 @@
+# Sensitive deploy, access and evidence paths only.
+# All listed accounts are current GCC-approved co-deployment maintainers.
+# The main ruleset must separately enable required code-owner review;
+# this file alone requests review but does not block a merge.
+/.github/CODEOWNERS @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/.github/PULL_REQUEST_TEMPLATE.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/.github/workflows/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/AGENTS.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/docs/ai-agent-guide.md @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/main.py @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/requirements.txt @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/fly.toml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/Dockerfile @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/config.py @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/access/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/admin/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/common/persistence/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/ops/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/qa/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/knowledge/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/telegram/app.py @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/gcc_agent/telegram/replies.py @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/project-case-migration.yaml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/project-case-seeds.yaml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/source-snapshots/ @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/gcc-public-history.yaml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/cohort4.yaml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/gcc-donation-homepage.yaml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/university-builder-2026.yaml @Swiftevo @hkun0120 @China-Chris @kaylia-builder
+/data/onboarding.yaml @Swiftevo @hkun0120 @China-Chris @kaylia-builder

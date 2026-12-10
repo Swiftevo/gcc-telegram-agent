@@ -50,10 +50,15 @@
 Bot、email verification 暫停是現行產品界線，不列為故障。
 `COHORT4-FACT-001` 的截止後私訊／指定群組問答已由 owner 驗收，移至 Done；
 `COHORT4-WEB-001` 由網站內容負責人稍後處理，不阻塞 Bot 問答驗收。
+2026-12-10，GCC owner 決定暫緩 `REPO-HISTORY-001` 的公開 fork／舊錄影後續處理，
+先繼續主版本工作；已確認的範圍與未知事項記於本機 Git-ignored 私有審計。
+此決定不代表舊存取資料已失效或 Git 歷史已清除。
+`REPO-GOV-001` 已有指南、入口檔、PR 模板及敏感路徑 CODEOWNERS 的分支草案；
+GitHub 規則尚未啟用 code-owner approval，backup operator 尚未指定／訓練，
+因此仍是下一個 active 項目。
 
 | 次序 | ID | 優先級 | 工作 | 完成定義／出口條件 | 依賴 |
 |---:|---|---|---|---|---|
-| 10 | REPO-HISTORY-001 | P1 | **處理公開 Git history 可能仍保留的已移除存取資料** | 在不重新輸出 credential 原值的前提下，核實相關歷史 commit／path 及來源存取是否仍有效；如仍有效，先由來源 owner 撤銷或輪替；盤點 forks、clones、GitHub cache 及 collaborator 影響，記錄殘餘風險；另行治理決定是否需要 history rewrite，只有取得明確批准、備份及協作重置方案後才可 force-push／要求重新 clone | PGDATA-002；PRIV-001H；REPO-GOV-001；來源 owner |
 | 11 | REPO-GOV-001 | P2 | **確立多人 contributor／AI Agent 的 repository 與 release 治理** | Trunk-based model、main-only 文件／workflow 及移除無獨有 commit 的 `dev` 已完成；剩餘：盤點三位 collaborators 並採最小權限；以 CODEOWNERS 只為敏感路徑要求非作者 approval，定義 owner、emergency hotfix 及 backup operator 訓練；建立單一 `docs/ai-agent-guide.md`，規定開工必讀、TODO／scope、架構、敏感資料、production 授權、事實來源、測試與完成記錄；按實際工具加入薄入口檔並建立 PR template | 敏感 owner／backup operator 最終確認；TEST-001；PRIV-001H 共享 access register |
 | 12 | RELEASE-DRILL-001 | P2 | **在隔離環境完成 image rollback／roll-forward 演練** | 使用不含 production token、volume 或真實流量的隔離環境，選定可追溯的 current／known-good images，實際 rollback 再 roll-forward；驗證 endpoints、logs、image SHA、schema compatibility 及恢復時間；留下 operator、時間、證據和失敗處理；production 演練另需 maintenance window | RELEASE-001、OPS-001、DATA-001 |
 | 12a | ACCESS-002 | P2 | **人工管理身份的後續撤銷／降級政策** | 指定群組現任成員的私訊資格每次即時查核；退群後下次查核即失去一般問答資格，普通閒置身份已有 90 日清理。`/block`、`/unblock`、operator audit 與即時撤銷測試已由 `ACCESS-PAY-001` 完成。剩餘：對人工授予的特殊身份及封鎖紀錄，定義何時降級、撤銷或保留，以及由誰執行和核對；不重啟 email verification | TEST-001；ACCESS-001；PRIV-001D；ACCESS-PAY-001 |
@@ -74,6 +79,12 @@ Bot、email verification 暫停是現行產品界線，不列為故障。
 | 22 | ONBOARDING-I18N-001 | P3 | **為新手 onboarding 內容建立多語審核與 fallback** | 以 `data/onboarding.yaml` 的 GCC owner 核准簡中 baseline 為來源，分別建立繁中／英文版本及 locale-specific `draft`／`published` 狀態；每個版本經人工核對後才發佈，未翻譯內容不得由 AI 臨時翻譯後冒充官方文字；定義缺少語言時的安全 fallback；內部、持續修改的飛書文件不直接成為 runtime 依賴，亦不把其 URL 寫入公開 production content | GCC owner 稍後提供翻譯／review 時間；內容 baseline 不代表已接入 runtime；非阻塞 |
 | 23 | CONTENT-002 | P3 | **擴充案例覆蓋與 outcome evidence** | 完成 evidence 子清單 Tier B/C；按類別逐批 import、review、release；不以「63 個全部匯入」取代品質門檻 | Scope freeze；CONTENT-001、GOVERNANCE-001 |
 | 24 | SEARCH-001 | P3 | **在 schema 穩定後評估 semantic search** | 先用 deterministic retrieval 建 baseline；量度準確率、引用率、成本及隱私；只有明顯優於 baseline 才引入 embeddings/vector store | Scope freeze；PGDATA-001、代表性 eval set |
+
+## Owner 暫緩（不阻塞主版本）
+
+| ID | 原優先級 | 狀態與重新啟動條件 |
+|---|---|---|
+| REPO-HISTORY-001 | P1 | 2026-12-10 owner 決定暫緩；主儲存庫已清理的舊資料仍可見於 Git 歷史，公開 fork 的現行版本亦待協調。錄影來源存取是否仍有效未知；待 owner 願意安排來源核實及 fork 協作時重新啟動。重寫歷史需另作決定，未獲批准。私有審計留在本機 Git-ignored 位置，不公開存取值。 |
 
 ## Done
 
