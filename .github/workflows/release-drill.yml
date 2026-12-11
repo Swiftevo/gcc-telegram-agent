@@ -1,0 +1,89 @@
+name: Isolated image rollback drill
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release-drill.yml
+      - scripts/release_drill_probe.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rollback-drill:
+    name: Current, known good, current
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: current
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: a59066728ee2284964f2b7e98e6cfd798e6be425 # PR #104, image context fix
+          path: known-good
+      - name: Verify immutable revisions and build offline images
+        run: |
+          set -euo pipefail
+          test "$(git -C current rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C known-good rev-parse HEAD)" = "a59066728ee2284964f2b7e98e6cfd798e6be425"
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t gcc-drill:current current
+          docker build --label "org.opencontainers.image.revision=a59066728ee2284964f2b7e98e6cfd798e6be425" -t gcc-drill:known-good known-good
+          echo "current_sha=$GITHUB_SHA"
+          echo "known_good_sha=a59066728ee2284964f2b7e98e6cfd798e6be425"
+          echo "current_image=$(docker image inspect -f '{{.Id}}' gcc-drill:current)"
+          echo "known_good_image=$(docker image inspect -f '{{.Id}}' gcc-drill:known-good)"
+      - name: Run rollback and roll-forward against disposable SQLite
+        run: |
+          set -euo pipefail
+          drill_data="$RUNNER_TEMP/gcc-release-drill-data"
+          mkdir -p "$drill_data"
+          trap 'docker rm -f gcc-release-drill >/dev/null 2>&1 || true' EXIT
+
+          stage() {
+            label="$1"
+            image="$2"
+            started="$(date +%s)"
+            echo "stage=$label image=$(docker image inspect -f '{{.Id}}' "$image") started=$(date -u +%FT%TZ)"
+            docker run -d --rm --name gcc-release-drill \
+              -p 127.0.0.1:18080:8080 \
+              -v "$drill_data:/data" \
+              -v "$GITHUB_WORKSPACE/current/scripts/release_drill_probe.py:/drill_probe.py:ro" \
+              -e DB_PATH=/data/drill.sqlite3 -e PYTHONPATH=/app \
+              "$image" python /drill_probe.py
+            ready=no
+            for attempt in $(seq 1 30); do
+              if curl --fail --silent --max-time 2 --output /dev/null http://127.0.0.1:18080/readyz; then
+                ready=yes
+                break
+              fi
+              if ! docker inspect -f '{{.State.Running}}' gcc-release-drill 2>/dev/null | grep -qx true; then
+                break
+              fi
+              sleep 1
+            done
+            if [ "$ready" != yes ]; then
+              docker logs gcc-release-drill
+              exit 1
+            fi
+            for endpoint in healthz readyz opsz; do
+              curl --fail --silent --max-time 2 --output /dev/null "http://127.0.0.1:18080/$endpoint"
+              echo "stage=$label endpoint=$endpoint status=200"
+            done
+            probe_line="$(docker logs gcc-release-drill 2>&1 | grep -F 'offline drill probe ready schema_version=')"
+            echo "$probe_line"
+            schema_version="$(printf '%s\n' "$probe_line" | sed -n 's/.*schema_version=\([0-9][0-9]*\) .*/\1/p')"
+            test -n "$schema_version"
+            if [ "$label" = current_before ]; then
+              printf '%s\n' "$schema_version" > "$RUNNER_TEMP/gcc-drill-schema-version"
+            else
+              test "$schema_version" = "$(cat "$RUNNER_TEMP/gcc-drill-schema-version")"
+            fi
+            docker stop gcc-release-drill >/dev/null
+            echo "stage=$label elapsed_seconds=$(($(date +%s) - started)) finished=$(date -u +%FT%TZ)"
+          }
+
+          stage current_before gcc-drill:current
+          stage rollback gcc-drill:known-good
+          stage roll_forward gcc-drill:current

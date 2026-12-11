@@ -428,6 +428,41 @@ If the faulty release changed data or schema, stop and use the SQLite restore
 runbook. Redeploying an old image against an incompatible newer schema can worsen
 the incident.
 
+## Isolated image rollback drill
+
+The `Isolated image rollback drill` GitHub workflow builds two immutable
+repository revisions on an ephemeral runner. Its known-good revision is the
+verified PR #104 merge, after the Docker context protection. It starts the
+current image, switches to the known-good image, then switches back to current.
+All three stages reuse one disposable SQLite database and check the image digest,
+schema version, SQLite quick check, `/healthz`, `/readyz`, `/opsz`, startup log and
+elapsed time. The health app is the image's actual operations module, with Bot
+and Telegram initialization simulated by a local probe. The workflow has
+read-only repository permission and receives no Fly or Telegram token, production
+volume, webhook or real user traffic.
+Changes to the workflow or probe receive an automatic PR preflight. That
+preflight does not replace the backup operator's manual run after merge.
+
+1. GCC owner names a backup operator in the Git-ignored access register. The
+   operator need only have GitHub repository access to run the workflow; this
+   does not grant Fly or production-data access.
+2. After the workflow is present on `main`, the backup operator selects **Actions
+   → Isolated image rollback drill → Run workflow**, using `main`. Record the
+   workflow run URL, actor, current and known-good commit/image SHA, start and
+   finish times in the private register. The public project log records only the
+   run URL, result, schema version, endpoint status and total elapsed time.
+3. Confirm the three stages are in order and every endpoint is 200. Compare
+   their schema version and SQLite integrity result; a rollback to an image that
+   cannot read the shared schema fails the drill. Check the single-line probe
+   startup logs and stage timings. If any build, database or endpoint check fails,
+   stop, retain the failed run as evidence and investigate before a new attempt.
+
+This proves the isolated image switch and basic database/ops compatibility for
+these two revisions. It does not prove a real Telegram reply, Fly release
+rollback, production data restore or future schema compatibility. A production
+drill still requires a separate maintenance window and authorization. Do not
+use an image from before the Docker context fix as the known-good image.
+
 ## Quarterly exercise
 
 Once per quarter, the owner should use `workflow_dispatch` on the readiness
