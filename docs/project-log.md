@@ -3,6 +3,12 @@
 這份日記記錄已核實的產品、技術、營運與 public-goods 決策。它不是待辦清單；
 尚未完成的工作及其唯一執行順序，以 [`docs/todo.md`](todo.md) 為準。
 
+## 2026-12-12：RELEASE-DRILL-001 隔離演練完成
+
+- PR #106 合併為 `62ee467222c4fa34cd171e6331dd361eb15fa042`；[main run 48813776610](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48813776610) 的 `Verify release` 與 `Deploy app` 成功。GCC owner 指定的後備操作員以自己帳號在 `main` 手動執行 [隔離演練 run 48953350804](https://github.com/Swiftevo/gcc-telegram-agent/actions/runs/48953350804)，工作流程成功；操作員帳號、映像 ID 與 UTC 時間保存在本機 Git-ignored 私有名冊。
+- 演練按 current → known-good → current 切換兩個可追溯映像，三段共用一次性 SQLite；每段 schema version 6、SQLite quick check 為 `ok`，`/healthz`、`/readyz`、`/opsz` 均回傳 200。三段耗時 13、11、12 秒，包含容器停止時間；沒有失敗步驟。2026-12-12 唯讀複核 production 三個健康端點亦均為 200。GCC owner 接受指定操作員手動執行加上工作流程自動核對，作為社區 Bot MVP 的訓練與驗收，不再要求額外人工摘要；`RELEASE-DRILL-001` 移至 Done。
+- 演練沒有 production Fly rollback、真實 Telegram 回覆、正式 SQLite volume、token 或用戶流量；Bot／Telegram 初始化由本地 probe 模擬。這次只驗證所選兩版本的基本資料庫與 ops 相容性，不保證未來 schema 的回退。正式環境演練仍須另定維護時間及授權，出錯時依 operations runbook 停止並記錄失敗 run。
+
 ## 2026-12-11：RELEASE-DRILL-001 隔離演練準備中
 
 - GCC owner 指定一名現有 GitHub write 協作者作為後備操作員人選；GitHub 唯讀核對其 repository 權限為 write。這不授予 Fly、正式資料或新的部署權限。姓名與演練狀態只記於本機 Git-ignored 私有名冊。
